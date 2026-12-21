@@ -65,6 +65,69 @@ h3{font:600 15px/1.3 var(--sans);margin:0}
 .sub{color:var(--muted);margin:0 0 14px}
 .small{font-size:13px;color:var(--muted)}
 
+/* Today: widgets */
+.wcq{container-type:inline-size;margin-top:8px}
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;grid-auto-flow:row dense;grid-auto-rows:168px;grid-auto-rows:calc((100cqw - 12px) / 2)}
+@container (min-width:560px){.wgrid{grid-template-columns:repeat(4,1fr);grid-auto-rows:calc((100cqw - 36px) / 4)}}
+.wg{position:relative;min-width:0;background:var(--surface);border-radius:22px;box-shadow:0 1px 3px rgba(13,27,46,.06);overflow:hidden;transition:transform .15s}
+.wg.m{grid-column:span 2}.wg.l{grid-column:span 2;grid-row:span 2}
+.wg[role=button]{cursor:pointer}.wg[role=button]:active{transform:scale(.97)}
+.wg-in{position:absolute;inset:0;padding:13px 14px 12px;display:flex;flex-direction:column;min-width:0}
+.wg-h{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);white-space:nowrap;min-width:0;margin-bottom:6px}
+.wg-h>span{display:flex}.wg-h svg{width:15px;height:15px;flex:none}
+.wg-h b{font-weight:700;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.wg-h em{margin-left:auto;font-style:normal;font-weight:700;color:var(--text);padding-left:8px}
+.wg-sp{flex:1;min-height:4px}
+.wg-big{font:800 26px/1.05 var(--round);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wg-big small,.wg-clk small{font-size:.5em;font-weight:700;color:var(--muted);margin-left:2px}
+.wg.s .wg-big{font-size:23px}
+.wg-mid{font:700 19px/1.15 var(--round);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wg-s{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.wg-e{margin:0;font-size:13px;color:var(--muted);line-height:1.35}
+.wg-codes{display:flex;align-items:center;gap:5px;font-size:22px;line-height:1}
+.wg-ar{width:17px;height:17px;color:var(--muted)}
+.wg .fc-route{margin:4px 0 6px}.wg .fc-route .num{font-size:26px}
+.wg.s .fc-line{flex:none;margin-top:8px}
+.wg-bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;margin-top:6px}.wg-bar i{display:block;height:100%;border-radius:3px}
+.wg-tt{display:flex;justify-content:space-between;gap:10px}.wg-tt>div{min-width:0}.wg-tt>div:last-child{text-align:right}
+.wg-tt b{font-size:20px;display:block;line-height:1.1}.wg-tt sup{font-size:.55em;color:var(--muted);margin-left:1px}.wg-tt span{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wg-st{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;min-width:0}.wg-st.three{grid-template-columns:repeat(3,1fr);margin-top:10px}.wg-st.four{grid-template-columns:repeat(4,1fr);gap:8px}
+.wg-st>div{min-width:0}.wg-st span{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wg-st b{display:flex;align-items:center;gap:4px;font-size:17px;line-height:1.2;white-space:nowrap}.wg-st b small{font-size:.7em;color:var(--muted)}
+.wg-st em{display:block;font-style:normal;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wg-wi{display:flex}.wg-wi svg{width:20px;height:20px}
+.wg-mo{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:end;flex:1}
+.wg-lo{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;flex:1}.wg-lo>div{min-width:0}
+.wg-wx{display:flex;align-items:center;gap:6px;min-width:0}.wg-wx svg{width:24px;height:24px;flex:none}.wg-wx b{font-size:20px}.wg-wx span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wg-rows{display:flex;flex-direction:column;min-width:0}
+.wg-row{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-top:1px solid var(--hair);font-size:13.5px;min-width:0}.wg-row:first-child{border-top:0;padding-top:0}
+.wg-row .d{flex:0 0 64px;color:var(--muted);font-size:12.5px;font-weight:600;white-space:nowrap}
+.wg-row .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wg-row i.k{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.wg-days{display:flex;align-items:flex-end;gap:2px;height:54px}
+.wg-days i{flex:1;height:100%;position:relative;border-radius:2px;background:color-mix(in srgb,var(--surface-2) 60%,transparent)}
+.wg-days u,.wg-days s{position:absolute;left:0;right:0;bottom:0;border-radius:2px}.wg-days u{background:color-mix(in srgb,var(--op) 30%,transparent)}.wg-days s{background:var(--op)}
+.wg-days em{position:absolute;left:50%;bottom:2px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ok)}
+.wg-days i.now{box-shadow:0 0 0 1.5px var(--text)}
+.wg-fc{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.wg-fc>div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;min-width:0}
+.wg-fc span{color:var(--muted);font-weight:600}.wg-fc b{font-size:15px}.wg-fc em{font-style:normal;color:var(--muted)}.wg-fc svg{width:24px;height:24px}
+.wg-me{display:flex;flex-direction:column;gap:7px;flex:1;justify-content:center}.wg-me>div{display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:8px}
+.wg-me span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wg-me b{font-size:14.5px}.wg-me b small{color:var(--muted);font-size:.8em}.wg-me .wg-bar{grid-column:1/-1;margin-top:3px;height:5px}
+.wg-ring{position:relative;width:min(50%,76px);aspect-ratio:1;margin:2px auto 4px;flex:none}.wg-ring svg{width:100%;height:100%}.wg-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:19px}
+.wg-clk{display:grid;gap:8px}.wg-clk.s{grid-template-columns:1fr}.wg-clk.m{grid-template-columns:repeat(4,1fr)}
+.wg-clk>div{min-width:0}.wg-clk span{display:block;font-size:11.5px;color:var(--muted);font-weight:600}.wg-clk b{display:block;font-size:22px;line-height:1.1}.wg-clk.s b{font-size:21px}
+.wg-clk em{display:block;font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wg.s .wg-clk.s{grid-template-columns:1fr;gap:5px}.wg.s .wg-clk.s>div{display:grid;grid-template-columns:1fr auto;align-items:baseline}.wg.s .wg-clk.s em{grid-column:1}.wg.s .wg-clk.s b{grid-row:1/3;grid-column:2;align-self:center}
+.wg .ib{margin-top:8px;font-size:12.5px}.wg .fc-pax{margin-top:6px}
+.wgrid.editing .wg-in{opacity:.32;pointer-events:none}
+.wg-ctl{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:8px}
+.wg-ctl button{border:0;background:var(--surface-2);color:var(--text);font-weight:700;border-radius:999px;min-width:34px;height:34px;padding:0 10px}
+.wg-x{align-self:flex-start;background:var(--x)!important;color:#fff!important;font-size:20px;line-height:1}
+.wg-sz{display:flex;gap:4px;background:var(--surface-2);border-radius:999px;padding:3px}.wg-sz button{background:none;height:30px;min-width:30px;font-size:13px}.wg-sz button.on{background:var(--op);color:#fff}
+.wg-mv{display:flex;gap:8px}.wg-mv button{font-size:20px;line-height:1}.wg-mv button:disabled{opacity:.35}
+.wg-pick{display:flex;flex-direction:column;gap:10px}.wg-pick .btn{background:var(--surface)}
+@media (prefers-reduced-motion:reduce){.wg{transition:none}.wg[role=button]:active{transform:none}}
+
 /* tab bar */
 nav.bar{flex:none;display:flex;justify-content:space-around;border-top:1px solid var(--hair);background:var(--bg);padding:6px 4px max(4px,calc(var(--sab) - 14px))}
 nav.bar button{flex:1;min-width:0;background:none;border:0;padding:4px 0 2px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:10px;font-weight:600;position:relative}
@@ -365,6 +428,12 @@ details.fold[open] summary::after{transform:rotate(-135deg);margin-bottom:-2px}
     <div class="g-legend" id="glegend"></div>
     <div class="g-zoom"><button id="gmode" aria-label="Show as a flat map"></button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button></div>
   </section>
+  <section class="tab" id="t-today" aria-label="Today"><div class="wrap">
+    <div class="lhead"><h1>Today</h1><button class="btn sm" id="wedit">Edit</button></div>
+    <p class="sub" id="wdate" style="margin:0"></p>
+    <div class="wcq"><div class="wgrid" id="wgrid"></div></div>
+    <div id="wfoot"></div>
+  </div></section>
   <section class="tab" id="t-log" aria-label="Logbook"><div class="wrap">
     <div class="lhead"><h1>Logbook</h1><div class="lhead-r"><div class="seg" id="lview"></div><button class="ladd" id="ladd" aria-label="Add a flight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
     <div id="lmonth"></div>
@@ -389,6 +458,7 @@ details.fold[open] summary::after{transform:rotate(-135deg);margin-bottom:-2px}
 </main>
 <nav class="bar" id="bar">
   <button data-t="globe" class="on" aria-label="Globe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg>Globe</button>
+  <button data-t="today" aria-label="Today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="3.5" width="7.3" height="7.3" rx="2.2"/><rect x="13.2" y="3.5" width="7.3" height="7.3" rx="2.2"/><rect x="3.5" y="13.2" width="17" height="7.3" rx="2.2"/></svg>Today</button>
   <button data-t="log" aria-label="Logbook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Logbook</button>
   <button data-t="stats" aria-label="Statistics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/></svg>Stats</button>
   <button data-t="review" aria-label="Review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12.5l4 4L19 7"/></svg>Review<span class="badge" id="rbadge" hidden></span></button>
@@ -731,14 +801,14 @@ const Find={
 /* ---------- navigation ---------- */
 let CUR="globe";
 function go(t){CUR=t;document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("on",s.id==="t-"+t));document.querySelectorAll("#bar button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
-  if(t==="globe"&&Globe.ctx)Globe.resize();if(t==="log")Log.render();if(t==="stats")Stats.render();if(t==="review")Review.render();if(t==="add")AddUI.render();if(t==="set")Settings.render();Globe.active(t==="globe")}
+  if(t==="globe"&&Globe.ctx)Globe.resize();if(t==="today")Widgets.render();if(t==="log")Log.render();if(t==="stats")Stats.render();if(t==="review")Review.render();if(t==="add")AddUI.render();if(t==="set")Settings.render();Globe.active(t==="globe")}
 document.querySelectorAll("#bar button").forEach(b=>b.onclick=()=>go(b.dataset.t));
-function refreshAll(){clearTimeout(refreshAll.ms);refreshAll.ms=setTimeout(()=>Miles.check(),500);build();if(Globe.ctx){Globe.chips();Globe.rebuild()}updateBadge();if(CUR==="log")Log.render();if(CUR==="stats")Stats.render();if(CUR==="review")Review.render();if(CUR==="set")Settings.render()}
+function refreshAll(){clearTimeout(refreshAll.ms);refreshAll.ms=setTimeout(()=>Miles.check(),500);build();if(Globe.ctx){Globe.chips();Globe.rebuild()}updateBadge();if(CUR==="today")Widgets.render();if(CUR==="log")Log.render();if(CUR==="stats")Stats.render();if(CUR==="review")Review.render();if(CUR==="set")Settings.render()}
 function updateBadge(){const n=FL.filter(needsReview).length;const b=document.getElementById("rbadge");b.hidden=!n;b.textContent=n}
 
 /* ---------- globe ---------- */
 const Globe={
- cv:null,ctx:null,proj:null,path:null,w:0,h:0,dpr:1,zoom:1,rot:[-28,-30,0],vel:[0,0],raf:0,on:true,land:null,flat:false,
+ cv:null,ctx:null,proj:null,path:null,w:0,h:0,dpr:1,zoom:1,rot:[-28,-30,0],vel:[0,0],my:0,_r1:null,_pass:0,raf:0,on:true,land:null,flat:false,
  filt:{O:true,D:true,P:false},year:"all",routes:[],aps:[],sel:null,replay:null,lastInt:0,spin:!matchMedia("(prefers-reduced-motion: reduce)").matches,
  init(){
   this.cv=document.getElementById("globe");this.ctx=this.cv.getContext("2d");
@@ -755,7 +825,7 @@ const Globe={
  },
  // globe or flat map; the flat map is Mercator, panned sideways by turning the world and up and down by its centre
  setMode(flat,quiet){this.flat=!!flat;this.proj=this.flat?this.projF:this.projG;this.path=d3.geoPath(this.proj,this.ctx);
-  if(this.flat){this.zoom=Math.max(1,this.zoom);this.rot[1]=Math.max(-60,Math.min(60,this.rot[1]))}
+  this.vel=[0,0];this._r1=null;if(this.flat){this.zoom=Math.max(1,this.zoom);this.rot[1]=Math.max(-60,Math.min(60,this.rot[1]))}
   const b=document.getElementById("gmode");if(b){b.setAttribute("aria-label",this.flat?"Show as a globe":"Show as a flat map");b.title=b.getAttribute("aria-label");
    b.innerHTML=this.flat?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/></svg>'
     :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6.5l5.5-2 7 2.5 5.5-2v13l-5.5 2-7-2.5-5.5 2z"/><path d="M8.5 4.5v13M15.5 7v13"/></svg>'}
@@ -861,16 +931,19 @@ const Globe={
    if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:this.zoom}}});
   cv.addEventListener("pointermove",ev=>{const e=P(ev);if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
    if(ptrs.size===2&&pinch){const[a,b]=[...ptrs.values()];this.zoom=Math.max(.75,Math.min(8,pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d));this.kick();return}
-   if(ptrs.size===1){if(start)start.moved+=Math.abs(dx)+Math.abs(dy);const k=(this.flat?57.3:90)/this.proj.scale();this.rot[0]+=dx*k;this.rot[1]=Math.max(-89,Math.min(89,this.rot[1]-dy*k*(this.flat?Math.cos(this.rot[1]*Math.PI/180):1)));const now=performance.now(),dt=Math.max(8,now-lastMove);lastMove=now;this.vel=[dx*k/dt*16,-dy*k/dt*16];this.lastInt=now;this.kick()}});
+   if(ptrs.size===1){if(start)start.moved+=Math.abs(dx)+Math.abs(dy);const k=(this.flat?57.3:90)/this.proj.scale();const now=performance.now(),dt=Math.max(8,now-lastMove);lastMove=now;this.rot[0]+=dx*k;if(this.flat){const u=1/this.proj.scale();this.my+=dy*u;this.vel=[dx*k/dt*16,dy*u/dt*16]}else{this.rot[1]=Math.max(-89,Math.min(89,this.rot[1]-dy*k));this.vel=[dx*k/dt*16,-dy*k/dt*16]}this.lastInt=now;this.kick()}});
   const end=ev=>{const e=P(ev);if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
    if(ptrs.size===0&&start){if(start.moved<8&&performance.now()-start.t<450)this.tap(e.clientX,e.clientY);if(performance.now()-lastMove>60)this.vel=[0,0];start=null;this.kick()}};
   cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
   cv.addEventListener("wheel",e=>{e.preventDefault();this.zoom=Math.max(.75,Math.min(8,this.zoom*Math.exp(-e.deltaY*.0015)));this.lastInt=performance.now();this.kick()},{passive:false});
  },
  tap(x,y){const r=Rot.rect(this.cv);x-=r.left;y-=r.top;let best=null,bd=22;
-  let hit=null,hd=28;for(const t of this.hits||[]){if(!this.vis(t.p))continue;const q=this.proj(t.p),d=Math.hypot(q[0]-x,q[1]-y);if(d<hd){hd=d;hit=t}}
+  // the flat map can show the world more than once, so try each copy on screen
+  const bands=this.flat&&this._F?this._F.bands:[null];let hit=null,hd=28;
+  for(const E of bands){this.band(E);for(const t of this.hits||[]){if(!this.vis(t.p))continue;const q=this.proj(t.p),d=Math.hypot(q[0]-x,q[1]-y);if(d<hd){hd=d;hit=t}}
+   for(const a of this.aps){if(!this.vis(a.p,.02))continue;const q=this.proj(a.p);const d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;best=a}}}
+  this.band(bands[0]);
   if(hit){if(hit.kind==="own")this.flyTo(hit.p,Math.max(this.zoom,1.6));else LiveCard.show(hit.kind);return}
-  for(const a of this.aps){if(!this.vis(a.p,.02))continue;const q=this.proj(a.p);const d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;best=a}}
   if(best)openAirport(best.code);else if(this.sel){this.sel=null;this.replay=null;this.kick()}},
  liveCard(el,f,lp){const s=Live.mine(f),now=Date.now(),A=ll(f.dep),B=ll(f.arr),tzB=tzOf(f.arr);
   let prog=0;if(lp.landed)prog=1;else if(A&&B&&s.flew){const a=d3.geoDistance(A,lp.p),b=d3.geoDistance(lp.p,B);prog=a+b>0?a/(a+b):0}
@@ -895,55 +968,67 @@ const Globe={
  kick(){if(!this.raf)this.raf=requestAnimationFrame(t=>this.frame(t))},
  frame(t){this.raf=0;if(!this.on||document.hidden)return;let more=!!this.tour;
   if(this.anim){if(!this.anim.step(t))this.anim=null;more=true}
-  else if(Math.abs(this.vel[0])+Math.abs(this.vel[1])>.01){this.rot[0]+=this.vel[0];this.rot[1]=Math.max(-89,Math.min(89,this.rot[1]+this.vel[1]));this.vel[0]*=.93;this.vel[1]*=.93;more=true}
+  else if(Math.abs(this.vel[0])+Math.abs(this.vel[1])>(this.flat?.0004:.01)){this.rot[0]+=this.vel[0];if(this.flat){this.my+=this.vel[1];this.vel[0]*=.93;this.vel[1]*=.93;if(Math.abs(this.vel[0])<.01)this.vel[0]=0}else{this.rot[1]=Math.max(-89,Math.min(89,this.rot[1]+this.vel[1]));this.vel[0]*=.93;this.vel[1]*=.93}more=true}
   else if(this.spin&&!this.flat&&disp().spin&&!this.sel&&t-this.lastInt>5000){this.rot[0]+=.04;more=true}
   if(this.replay){const p=(t-this.replay.t0)/6000;this.replay.p=Math.max(0,Math.min(1,p));if(p<1.15)more=true;else this.replay=null;this.card()}
   this.draw();if(more)this.kick()},
+ // the flat map's coastline, graticule and routes, projected once onto a world 2π wide and then only moved and scaled
+ unitPath(geo){const u=this._U||(this._U=d3.geoMercator().scale(1).translate([0,0]).precision(4e-4));const p=new Path2D();d3.geoPath(u,p)(geo);return p},
+ base(){if(this._B&&this._B.land===this.land)return this._B;return this._B={land:this.land,grat:this.unitPath(d3.geoGraticule10()),fill:this.land?this.unitPath(this.land):null}},
+ // every copy of the world that shows on the flat map; fn runs with the canvas set so 1 unit is one world radian
+ tiles(fn){const ctx=this.ctx,F=this._F,dpr=this.dpr;for(const E of F.bands)for(let x=F.x0;x<F.x1;x+=F.T){ctx.setTransform(dpr*F.s,0,0,dpr*F.s,dpr*x,dpr*E);fn(F.s)}ctx.setTransform(dpr,0,0,dpr,0,0)},
+ // point the flat map's projection at one row of copies (E: where its equator is on screen)
+ band(E){const F=this._F;if(!F||E==null)return;this.proj.translate([this.w/2,E]).clipExtent([[-20,Math.max(-20,E-Math.PI*F.s)],[this.w+20,Math.min(this.h+20,E+Math.PI*F.s)]])},
  draw(){
   const ctx=this.ctx,w=this.w,h=this.h,dpr=this.dpr;if(!w)return;this.hits=[];
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
   const base=Math.min(w*.49,h*.4),cy=h*0.6,cx=w/2,r=base*this.zoom;
-  const C=this.colors();
+  const C=this.colors();const S=disp();
+  let bands=[null];
   if(this.flat){
-   // the map always fills the view: at least the height of 80°N to 80°S, and never narrower than the screen
-   if(this.zoom<1)this.zoom=1;const Y=Math.log(Math.tan(Math.PI/4+80*Math.PI/360)),s=Math.max(w/(2*Math.PI),h/(2*Y))*this.zoom,ty=h*.58;
-   const lo=(h-ty)/s-Y,hi=Y-ty/s;let yc=Math.log(Math.tan(Math.PI/4+Math.max(-85,Math.min(85,-this.rot[1]))*Math.PI/360));yc=lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,yc));
-   this.rot[1]=-(2*Math.atan(Math.exp(yc))-Math.PI/2)*180/Math.PI;this.rot[0]=((this.rot[0]+540)%360)-180;
-   this.proj.rotate([this.rot[0],0]).center([0,-this.rot[1]]).translate([cx,ty]).scale(s).clipExtent([[-20,-20],[w+20,h+20]]);
+   // the map is never smaller than the screen: at least the height of 80°N to 80°S and the full width.
+   // It repeats without end: sideways by turning the world, up and down by stacking copies of it (each 2π tall)
+   if(this.zoom<1)this.zoom=1;const Y=Math.log(Math.tan(Math.PI/4+80*Math.PI/360)),s=Math.max(w/(2*Math.PI),h/(2*Y))*this.zoom,ty=h*.58,T=2*Math.PI*s,PI=Math.PI;
+   if(this._r1!==this.rot[1]){const la=Math.max(-89,Math.min(89,-this.rot[1])),y=Math.log(Math.tan(PI/4+la*PI/360));this.my=y+2*PI*Math.round(((this.my||0)-y)/(2*PI))}
+   this.my=(((this.my+PI)%(2*PI))+2*PI)%(2*PI)-PI;this.rot[1]=-(2*Math.atan(Math.exp(this.my))-PI/2)*180/PI;this._r1=this.rot[1];this.rot[0]=((this.rot[0]+540)%360)-180;
+   const E0=ty+s*this.my,X0=cx+s*this.rot[0]*PI/180;bands=[];
+   for(let k=Math.ceil((-20-PI*s-E0)/T);k<=Math.floor((h+20+PI*s-E0)/T);k++)bands.push(E0+k*T);
+   let x0=X0-T*Math.ceil((X0+PI*s+20)/T);while(x0+PI*s<-20)x0+=T;
+   this._F={s,T,bands,x0,x1:w+20+PI*s};
+   this.proj.rotate([this.rot[0],0]).center([0,0]).scale(s);this.band(bands[0]);
    const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,C.o1);g.addColorStop(1,C.o2);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+   const B=this.base();
+   this.tiles(k=>{ctx.strokeStyle=C.grat;ctx.lineWidth=1/k;ctx.stroke(B.grat);if(B.fill){ctx.fillStyle=C.land;ctx.fill(B.fill);ctx.strokeStyle=C.edge;ctx.lineWidth=.6/k;ctx.stroke(B.fill)}});
   }else{
-  this.proj.translate([cx,cy]).scale(r).rotate(this.rot);
+  this._F=null;this.proj.translate([cx,cy]).scale(r).rotate(this.rot);
   // halo
   const halo=ctx.createRadialGradient(cx,cy,r*.96,cx,cy,r*1.16);halo.addColorStop(0,C.rim);halo.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=halo;ctx.beginPath();ctx.arc(cx,cy,r*1.16,0,7);ctx.fill();
   const g=ctx.createRadialGradient(cx-r*.35,cy-r*.4,r*.05,cx,cy,r);g.addColorStop(0,C.o1);g.addColorStop(1,C.o2);
-  ctx.beginPath();this.path({type:"Sphere"});ctx.fillStyle=g;ctx.fill()}
+  ctx.beginPath();this.path({type:"Sphere"});ctx.fillStyle=g;ctx.fill();
   ctx.beginPath();this.path(d3.geoGraticule10());ctx.strokeStyle=C.grat;ctx.lineWidth=1;ctx.stroke();
-  if(this.land){ctx.beginPath();this.path(this.land);ctx.fillStyle=C.land;ctx.fill();ctx.strokeStyle=C.edge;ctx.lineWidth=.6;ctx.stroke()}
+  if(this.land){ctx.beginPath();this.path(this.land);ctx.fillStyle=C.land;ctx.fill();ctx.strokeStyle=C.edge;ctx.lineWidth=.6;ctx.stroke()}}
   const sp=sunPos(Date.now());const anti=[sp[0]+180,-sp[1]];
-  const S=disp();
-  if(S.night){ctx.beginPath();this.path(d3.geoCircle().center(anti).radius(90)());ctx.fillStyle=C.night;ctx.fill();
-  ctx.beginPath();this.path(d3.geoCircle().center(anti).radius(84)());ctx.fillStyle=C.night;ctx.fill()}
-  if(this.tour){this.tourDraw(C);return}
+  if(S.night){const n1=d3.geoCircle().center(anti).radius(90)(),n2=d3.geoCircle().center(anti).radius(84)();
+   for(const E of bands){this.band(E);ctx.beginPath();this.path(n1);ctx.fillStyle=C.night;ctx.fill();ctx.beginPath();this.path(n2);ctx.fill()}}
+  if(this.tour){bands.forEach((E,i)=>{if(!this.tour)return;this.band(E);this._pass=i;this.tourDraw(C)});this._pass=0;return}
   // routes
   const dark=document.documentElement.getAttribute("data-theme")==="dark"||(!document.documentElement.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches);
   ctx.lineCap="round";
   const dimSel=!!this.sel;
   const fnow=Date.now();if(!this._fly||fnow-this._fly.t>2000)this._fly={t:fnow,v:(()=>{const T=Live.target(),s=T&&Live.mine(T),lp=T&&Live.pos(T);if(s&&s.flew&&lp&&!lp.landed)return T;const L=this.cur().live;return L&&Sched.air(L)!=null?L:null})()};const flying=this._fly.v,hide=flying?[flying.dep,flying.arr].sort().join("-"):"";
-  for(const rt of this.routes){if(hide&&rt.pair===hide)continue;
-   const lw=(S.freq?(.5+Math.log2(rt.n+1)*.45):1)*S.lw;
-   ctx.beginPath();this.path({type:"LineString",coordinates:[rt.a,rt.b]});
-   const al=dimSel?.2:S.op*(rt.cat==="P"?.7:1);
-   if(S.glow&&dark&&rt.cat==="O"&&!dimSel){ctx.save();ctx.globalAlpha=.16*S.op;ctx.strokeStyle=C.O;ctx.lineWidth=lw+3*Math.min(1.5,S.lw);ctx.stroke();ctx.restore()}
-   ctx.globalAlpha=al;
-   ctx.setLineDash(rt.cat==="D"?[4,4]:[]);ctx.strokeStyle=C[rt.cat];ctx.lineWidth=lw;ctx.stroke();
-  }
+  const rts=this.routes.filter(rt=>!(hide&&rt.pair===hide));
+  const stroke=(rt,k,P)=>{const lw=(S.freq?(.5+Math.log2(rt.n+1)*.45):1)*S.lw,al=dimSel?.2:S.op*(rt.cat==="P"?.7:1);
+   if(S.glow&&dark&&rt.cat==="O"&&!dimSel){ctx.save();ctx.globalAlpha=.16*S.op;ctx.strokeStyle=C.O;ctx.lineWidth=(lw+3*Math.min(1.5,S.lw))/k;P?ctx.stroke(P):ctx.stroke();ctx.restore()}
+   ctx.globalAlpha=al;ctx.setLineDash(rt.cat==="D"?[4/k,4/k]:[]);ctx.strokeStyle=C[rt.cat];ctx.lineWidth=lw/k;P?ctx.stroke(P):ctx.stroke()};
+  if(this.flat){for(const rt of rts)if(!rt._u)rt._u=this.unitPath({type:"LineString",coordinates:[rt.a,rt.b]});this.tiles(k=>{for(const rt of rts)stroke(rt,k,rt._u)})}
+  else for(const rt of rts){ctx.beginPath();this.path({type:"LineString",coordinates:[rt.a,rt.b]});stroke(rt,1)}
   ctx.setLineDash([]);ctx.globalAlpha=1;
   // airports
-  const ctr=this.center();
   const D3={few:[3,12,30],some:[1,6,20],many:[1,2,6]}[S.dens]||[1,6,20];
   const labelMin=this.zoom>3?D3[0]:this.zoom>1.8?D3[1]:D3[2];
-  ctx.font=`600 11.5px ${C.sans}`;ctx.textBaseline="middle";
   const placed=[];
+  bands.forEach((E,pass)=>{this.band(E);this._pass=pass;
+  ctx.font=`600 11.5px ${C.sans}`;ctx.textBaseline="middle";ctx.lineCap="round";
   for(const a of this.aps){if(!S.dots)break;if(!this.vis(a.p,.03))continue;const q=this.proj(a.p);const rr=Math.min(5,1.6+Math.sqrt(a.n)*.28)*Math.min(1.4,Math.sqrt(this.zoom));
    ctx.beginPath();ctx.arc(q[0],q[1],rr,0,7);ctx.fillStyle=C.text;ctx.globalAlpha=dimSel?.5:.9;ctx.fill();ctx.globalAlpha=1}
   ctx.lineJoin="round";
@@ -960,7 +1045,8 @@ const Globe={
    if(this.replay&&this.replay.id===f.id)p=this.replay.p;else if(f.out&&f.inn&&f.out<=now&&f.inn>=now)p=(now-f.out)/(f.inn-f.out);
    if(p!=null)this.plane(A,B,p,C,f)}}}
   else{const T=Live.target(),lp=T&&Live.pos(T),TA=T&&ll(T.dep),TB=T&&ll(T.arr);if(lp&&TA&&TB)this.livePlane(T,TA,TB,lp,C,false);else{const L=this.cur().live,k=L&&Sched.air(L);if(k!=null&&k!==false){const A=ll(L.dep),B=ll(L.arr);if(A&&B)this.plane(A,B,k,C,L)}}}
-  Inbound.draw(this,C);
+  Inbound.draw(this,C)});
+  this._pass=0;this.band(bands[0]);
  },
  livePlane(f,A,B,lp,C,sel){const ctx=this.ctx,s=Live.mine(f),col=C[f.cat==="X"?"muted":f.cat]||C.O;
   ctx.lineCap="round";
@@ -1419,7 +1505,7 @@ const Settings={open:{},render(){
    <div class="d-acts" style="margin-top:0"><button class="btn" id="bk-json">Save backup</button><button class="btn" id="bk-csv">Save logbook as CSV</button><label class="btn" style="display:inline-block">Restore backup<input type="file" id="bk-in" accept=".json,application/json" hidden></label></div>
    <p class="small" style="margin:10px 0 0">${esc(Backup.line())}</p>
   </div>
-  <p class="note" style="margin-top:30px">Contrail, version 2.28 (17 Nov 2026). Your logbook and settings are saved on this device${dbDoc?" and to your Claude account":""}. Save a backup now and then, and to move to another version of Contrail.</p>`;
+  <p class="note" style="margin-top:30px">Contrail, version 2.29 (21 Dec 2026). Your logbook and settings are saved on this device${dbDoc?" and to your Claude account":""}. Save a backup now and then, and to move to another version of Contrail.</p>`;
   const W=document.getElementById("setwrap");
   const lwp=()=>{const e=document.getElementById("lwp");if(e){e.style.height=Math.max(1,disp().lw*1.6)+"px";e.style.opacity=disp().op}};lwp();
   const upd=()=>{save();Globe._C=null;if(Globe.ctx)Globe.kick()};
@@ -2486,7 +2572,7 @@ Object.assign(Globe,{
    ctx.beginPath();this.path({type:"LineString",coordinates:[A,pos]});ctx.strokeStyle=C[f.cat]||C.O;ctx.lineWidth=3;ctx.stroke();
    this.planeAt(pos,ip(Math.min(1,fr+.02)),C,false,{type:f.ac,col:C[f.cat]||C.O});
    // follow the aircraft
-   const tr=[-pos[0],-pos[1]*.7];let dx=tr[0]-this.rot[0];dx=((dx+540)%360)-180;this.rot[0]+=dx*.06;this.rot[1]+=(tr[1]-this.rot[1])*.06;this.lastInt=now;
+   if(!this._pass){const tr=[-pos[0],-pos[1]*.7];let dx=tr[0]-this.rot[0];dx=((dx+540)%360)-180;this.rot[0]+=dx*.06;this.rot[1]+=(tr[1]-this.rot[1])*.06;this.lastInt=now}
    const d=document.getElementById("gt-d");if(d)d.textContent=dtf(tzOf(f.dep),{day:"numeric",month:"long"}).format(f.out)+" · "+f.dep+"–"+f.arr}
   else{if(!T.end)T.end=now;const d=document.getElementById("gt-d");if(d)d.textContent=(T.label==="all time"?"All time":T.label)+": "+nf0.format(T.fl.length)+" flights";if(now-T.end>4000){this.stopTour();return}}
   const m=document.getElementById("gt-m");if(m)m.innerHTML=`<span>${i} of ${T.fl.length} flights</span><span>${HM(bh)} block · ${nf0.format(km)} km</span>`}
@@ -2880,6 +2966,176 @@ const Pax={
   return h}
 };
 
+/* ---------- Today: widgets in three sizes, like on a phone's home screen ---------- */
+const Widgets={KEY:"contrail.widgets",edit:false,wx:{},mk:"",
+ T:{flight:{n:"Next flight",d:"Countdown, times and aircraft; live progress once you're in the air",z:"sml"},
+  roster:{n:"Coming up",d:"Your next days: flights, layovers, standby and days off",z:"ml"},
+  month:{n:"This month",d:"Block hours flown and rostered, sectors and days off",z:"sml"},
+  layover:{n:"Layover",d:"Local time, weather and time left where you stay",z:"sml"},
+  limits:{n:"Flight time limits",d:"Block and duty hours against the limits in Settings",z:"sm"},
+  clock:{n:"World clock",d:"Home, where you are, where you go next, and UTC",z:"sm"},
+  year:{n:"This year",d:"Block hours, sectors, countries and distance",z:"sm"},
+  off:{n:"Next day off",d:"When your next day off is, and how many are left this month",z:"s"}},
+ DEF:[["flight","m"],["clock","s"],["off","s"],["roster","m"],["month","s"],["limits","s"],["layover","m"],["year","m"]],
+ ZN:{s:"Small",m:"Medium",l:"Large"},
+ list(){let L=lsGet(this.KEY,null);if(!Array.isArray(L))L=this.DEF.map(([k,z])=>({k,z}));return L.filter(w=>w&&this.T[w.k]&&typeof w.z==="string"&&this.T[w.k].z.includes(w.z))},
+ put(L){lsSet(this.KEY,L);this.render()},
+ // a short countdown: "42 min", "5 h 20 min", "1 day 5 h", "3 days"
+ cd(ms,short){const m=Math.max(0,Math.round(ms/6e4));if(m<60)return m+(short?"m":" min");const h=Math.floor(m/60),d=Math.floor(h/24);
+  if(d>=2)return d+" days";if(d===1)return"1 day "+(h-24)+(short?"h":" h");return h+(short?"h":" h")+(m%60?" "+(m%60)+(short?"m":" min"):"")},
+ day(t,tz,now){const a=ymdIn(new Date(t),tz),b=ymdIn(new Date(now),tz);if(a===b)return"Today";if(a===addDays(b,1))return"Tomorrow";return dtf(tz,{weekday:"short",day:"numeric",month:"short"}).format(t)},
+ wk(t,tz){return dtf(tz,{weekday:"short"}).format(t)+" "+hm(new Date(t),tz)},
+ col(c){return`var(--${c==="D"?"dh":c==="P"?"pers":"op"})`},
+ AR:'<svg class="wg-ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M14 6l6 6-6 6"/></svg>',
+ IC:{chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke-linecap="round"/></svg>',
+  gauge:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4.2 17a8.5 8.5 0 1 1 15.6 0"/><path d="M12 13l4-4"/></svg>'},
+ hd(icon,label,col,right){return`<div class="wg-h"><span style="color:${col||"var(--muted)"}">${icon}</span><b>${esc(label)}</b>${right?`<em>${right}</em>`:""}</div>`},
+ empty(icon,label,msg){return this.hd(icon,label)+`<div class="wg-sp"></div><p class="wg-e">${esc(msg)}</p>`},
+ stat(k,v,sub){return`<div><span>${esc(k)}</span><b class="num">${v}</b>${sub?`<em>${sub}</em>`:""}</div>`},
+ // weather from the saved forecast; fetches a fresh one now and then, and redraws when it arrives
+ wxOf(code){const all=lsGet("contrail.wx",{})||{},hit=all[code],now=Date.now();
+  if(!(hit&&now-hit.t<60*6e4)&&navigator.onLine!==false&&!(this.wx[code]>now-10*6e4)){this.wx[code]=now;WX.get(code).then(w=>{if(w&&CUR==="today")this.render()}).catch(()=>{})}
+  return hit||null},
+ wxLine(code,t,label){const w=this.wxOf(code),x=w&&WX.at(w,t);if(!x)return"";return`<div class="wg-wx">${wxIcon(x.code,22)}<b class="num">${Math.round(x.temp)}°</b><span>${esc(WX.text(x.code))}${label?", "+esc(label):""}</span></div>`},
+ ctx(){const now=Date.now(),home=Cal.home(),tzH=tzOf(home),cur=Globe.cur();let last=null;
+  for(const f of FL)if(f.cat!=="X"&&f.inn&&+f.inn<=now&&(!last||+f.inn>+last.inn))last=f;
+  return{now,home,tzH,f:cur.live||cur.next,live:cur.live,here:cur.live?null:last?last.arr:home,today:ymdIn(new Date(now),tzH)}},
+ // where you'll be: the layover going on now, or the next one
+ lay(c){const L=layoversAll(),l=L.find(x=>x.from<=c.now&&x.to>c.now)||L.find(x=>x.from>c.now);if(!l)return null;
+  l.f=FL.find(f=>f.arr===l.st&&f.inn&&+f.inn===l.from)||null;return l},
+ dayOff(d,D){const x=D.get(d);return!!x&&x.du.some(u=>{const k=codeInfo(u.code).kind;return k==="off"||k==="leave"})},
+
+ flight(z,c){const f=c.f;if(!f)return this.empty(CICO.up,"Next flight","No flights ahead. Add your roster and your next flight shows here.");
+  const now=c.now,x=Sched.info(f),dep=x?x.dep:+f.out,lp=Live.target()===f?Live.pos(f):null,s=lp&&Live.mine(f),eta=s&&s.air&&Date.parse(s.eta||"")||0,arr=eta||(x?x.arr:+f.inn);
+  const tzA=tzOf(f.dep),tzB=tzOf(f.arr),col=this.col(f.cat);
+  let prog=Sched.air(f);if(lp&&s&&s.flew&&!lp.landed&&window.d3){const A=ll(f.dep),B=ll(f.arr);if(A&&B){const a=d3.geoDistance(A,lp.p),b=d3.geoDistance(lp.p,B);if(a+b>0)prog=a/(a+b)}}
+  const air=prog!=null,late=x?x.late:0;
+  const label=air?"In the air":f.cat==="D"?"Next deadhead":f.cat==="P"?"Next trip":"Next flight";
+  const big=air?this.cd(arr-now,z==="s")+" to go":now<dep?"in "+this.cd(dep-now,z==="s"):"Leaving now";
+  const plus=ymdIn(new Date(arr),tzB)>ymdIn(new Date(dep),tzA)?"<sup>+1</sup>":"";
+  const line=`<div class="fc-line"><i style="width:${((prog||0)*100).toFixed(1)}%;background:${col}"></i>${air?`<b style="left:${(prog*100).toFixed(1)}%;background:${col};box-shadow:0 0 0 4px color-mix(in srgb,${col} 25%,transparent)"></b>`:""}</div>`;
+  if(z==="s")return this.hd(air?CICO.plane:CICO.up,label,col)+`<div class="wg-codes num">${esc(f.dep)}${this.AR}${esc(f.arr)}</div>${air?line:""}<div class="wg-sp"></div>
+   <div class="wg-big num">${esc(big)}</div><div class="wg-s">${air?"Lands "+esc(hm(new Date(arr),tzB)):esc(f.flt)+" · "+esc(this.day(dep,tzA,now)==="Today"?hm(new Date(dep),tzA):this.wk(dep,tzA))}</div>`;
+  const rep=f.rep?hm(f.rep,tzOf(f.repAt||f.dep)):"",ac=[f.ac&&FR24.typeName(f.ac)||f.ac,f.reg].filter(Boolean).join(", ");
+  const meta=[rep&&!air?"Report "+rep:"",f.bh?HM(f.bh)+" block":"",ac].filter(Boolean).map(esc).join(" · ");
+  let h=this.hd(air?CICO.plane:CICO.up,label+" · "+f.flt,col,`<span class="num">${esc(big)}</span>`)+
+   `<div class="fc-route"><span class="num">${esc(f.dep)}</span>${line}<span class="num">${esc(f.arr)}</span></div>
+   <div class="wg-tt"><div><b class="num">${esc(hm(new Date(dep),tzA))}</b><span>${esc(this.day(dep,tzA,now))}, ${esc(shortCity(f.dep))}</span></div><div><b class="num">${esc(hm(new Date(arr),tzB))}${plus}</b><span>${esc(shortCity(f.arr))}${eta?", estimated":""}</span></div></div>
+   ${z==="m"?'<div class="wg-sp"></div>':""}<div class="wg-s" style="margin-top:6px">${late>=5||late<=-5?LiveCard.late(late)+" · ":""}${meta}</div>`;
+  if(z!=="l")return h;
+  const nx=Trip.after(f),home=f.arr===baseOf(f),p=Duty.of(f);
+  h+=`<div class="wg-sp"></div><div class="wg-st">${this.stat("Weather on arrival",(()=>{const w=this.wxOf(f.arr),q=w&&WX.at(w,arr);return q?`<span class="wg-wi">${wxIcon(q.code,20)}</span>${Math.round(q.temp)}°`:"–"})())}
+   ${this.stat(home?"Home":"Layover",home?"Back at base":nx?esc(durText((nx.out-f.inn)/36e5)):"–",nx&&!home?esc("leave "+this.wk(+nx.out,tzB)):"")}
+   ${this.stat("Duty",p?esc(hm(new Date(p.start),tzOf(p.repAt))+"–"+hm(new Date(p.end),tzOf(p.fl[p.fl.length-1].arr))):"–",p?esc(HM(p.h)+(p.repKnown?"":", estimated")):"")}
+   ${this.stat("Distance",f.km?nf0.format(f.km)+" km":"–",f.nightH?esc(HM(f.nightH)+" at night"):"")}</div>`;
+  const ib=!air&&Inbound.target()===f?Inbound.line(f):"";if(ib)h+=`<div class="ib">${ib}</div>`;
+  if(f.cat!=="O")h+=Pax.line(f,air?"arr":"dep");
+  return h},
+
+ roster(z,c){const D=Cal.data(),n=z==="l"?9:4,rows=[];
+  for(let i=0;i<35&&rows.length<n;i++){const d=addDays(c.today,i),x=D.get(d);if(!x)continue;const it=[];
+   if(x.fl.length){const fl=x.fl,ch=[fl[0].dep];for(const f of fl){if(ch[ch.length-1]!==f.dep)ch.push(f.dep);ch.push(f.arr)}
+    it.push(`<i class="k" style="background:${this.col(fl[0].cat)}"></i><b class="num">${esc(ch.join("–"))}</b> <span class="small">${esc(hm(fl[0].out||new Date(fl[0].t),tzOf(fl[0].dep)))}${z==="l"?" · "+esc(fl.map(f=>f.flt).join(", ")):""}</span>`)}
+   else if(x.ar.length){const f=x.ar[x.ar.length-1];it.push(`<i class="k" style="background:${this.col(f.cat)}"></i>Lands <b class="num">${esc(f.arr)}</b> <span class="small">${esc(hm(f.inn,tzOf(f.arr)))}</span>`)}
+   else if(x.trip){const prev=x.trip.fl.filter(f=>f.out&&ymdIn(f.out,tzOf(f.dep))<d).pop();if(prev&&prev.arr!==baseOf(prev))it.push(`<i class="k" style="background:var(--surface-2)"></i>Layover, ${esc(shortCity(prev.arr))}`)}
+   for(const u of x.du){const ci=codeInfo(u.code);it.push(`<i class="k" style="background:${(CALK[ci.kind]||[])[1]||"var(--muted)"}"></i>${esc(ci.label)}`)}
+   if(!it.length)continue;
+   rows.push(`<div class="wg-row"><span class="d">${esc(i===0?"Today":i===1?"Tomorrow":dtf("UTC",{weekday:"short",day:"numeric"}).format(new Date(d+"T12:00:00Z")))}</span><span class="t">${it.slice(0,z==="l"?2:1).join(" &nbsp;")}</span></div>`)}
+  return this.hd(this.IC.cal,"Coming up")+(rows.length?`<div class="wg-rows">${rows.join("")}</div>`:`<div class="wg-sp"></div><p class="wg-e">Nothing on your roster in the next five weeks.</p>`)},
+
+ month(z,c){const ym=c.today.slice(0,7),[y,m]=ym.split("-").map(Number),nd=new Date(Date.UTC(y,m,0)).getUTCDate(),D=Cal.data(),now=c.now;
+  const mf=FL.filter(f=>f.cat!=="X"&&f.out&&ymdIn(f.out,tzOf(f.dep)).slice(0,7)===ym),O=mf.filter(f=>f.cat==="O"),done=f=>f.inn&&+f.inn<=now;
+  const bhF=O.filter(done).reduce((s,f)=>s+(f.bh||0),0),bhT=O.reduce((s,f)=>s+(f.bh||0),0),km=mf.filter(done).reduce((s,f)=>s+(f.km||0),0);
+  let off=0,left=0;for(let i=1;i<=nd;i++){const d=ymdOf(y,m,i);if(this.dayOff(d,D)){off++;if(d>=c.today)left++}}
+  const name=dtf("UTC",{month:"long"}).format(new Date(Date.UTC(y,m-1,15))),r=bhT?Math.min(1,bhF/bhT):0;
+  const bar=`<div class="wg-bar"><i style="width:${(r*100).toFixed(1)}%;background:var(--op)"></i></div>`;
+  if(z==="s")return this.hd(this.IC.chart,name,"var(--op)")+`<div class="wg-sp"></div><div class="wg-big num">${HM(bhF)}</div><div class="wg-s">block flown${bhT>bhF+.01?", of "+HM(bhT):""}</div>${bar}
+   <div class="wg-s" style="margin-top:6px">${O.filter(done).length} of ${O.length} sectors · ${off} off</div>`;
+  const dest=[...new Set(mf.map(f=>f.arr).filter(a=>a!==c.home))];
+  let h=this.hd(this.IC.chart,name,"var(--op)",`<span class="small">${nd-Number(c.today.slice(8))} days left</span>`)+
+   `<div class="wg-mo"><div><div class="wg-big num">${HM(bhF)}</div><div class="wg-s">block flown${bhT>bhF+.01?", "+HM(bhT)+" rostered":""}</div>${bar}</div>
+   <div class="wg-st">${this.stat("Sectors",`${O.filter(done).length}<small>/${O.length}</small>`)}${this.stat("Days off",String(off),left?left+" to come":"")}</div></div>`;
+  if(z!=="l")return h;
+  const per=[];let mx=10;for(let i=1;i<=nd;i++){const d=ymdOf(y,m,i),fl=O.filter(f=>ymdIn(f.out,tzOf(f.dep))===d);const a=fl.filter(done).reduce((s,f)=>s+(f.bh||0),0),b=fl.reduce((s,f)=>s+(f.bh||0),0);mx=Math.max(mx,b);per.push({d,a,b,off:this.dayOff(d,D)})}
+  h+=`<div class="wg-sp"></div><div class="wg-days" aria-label="Block hours by day">${per.map(p=>`<i class="${p.d===c.today?"now":""}" title="${esc(p.d)}"><u style="height:${(p.b/mx*100).toFixed(0)}%"></u><s style="height:${(p.a/mx*100).toFixed(0)}%"></s>${p.off&&!p.b?"<em></em>":""}</i>`).join("")}</div>
+   <div class="wg-st three">${this.stat("Distance",nf0.format(km)+" km")}${this.stat("Destinations",String(dest.length))}${this.stat("Landings",String(O.filter(done).length))}</div>
+   ${dest.length?`<div class="wg-s" style="margin-top:6px">${esc(dest.slice(0,6).map(shortCity).join(", "))}${dest.length>6?" and "+(dest.length-6)+" more":""}</div>`:""}`;
+  return h},
+
+ layover(z,c){const l=this.lay(c);if(!l)return this.empty(CICO.bed,"Layover","No layover coming up. Your next one shows here once it's on your roster.");
+  const now=c.now,tz=tzOf(l.st),on=l.from<=now,ahead=tzOffsetMin(now,tz)-tzOffsetMin(now,c.tzH),dh=Math.abs(ahead)/60;
+  const diff=ahead===0?"Same time as home":`${dh%1?nf1.format(dh):dh} h ${ahead>0?"ahead of":"behind"} ${shortCity(c.home)}`;
+  const head=this.hd(CICO.bed,on?"On layover":"Next layover","var(--pers)",z==="s"?"":`<span class="small">${esc(on?this.cd(l.to-now)+" left":"in "+this.cd(l.from-now))}</span>`);
+  const top=`<div class="wg-mid">${esc(shortCity(l.st))}</div><div class="wg-big num">${esc(hm(new Date(now),tz))}<small> local</small></div>`;
+  if(z==="s")return head+`<div class="wg-sp"></div>${top}<div class="wg-s">${esc(on?this.cd(l.to-now,true)+" left":"in "+this.cd(l.from-now,true)+" · "+durText(l.h))}</div>`;
+  let h=head+`<div class="wg-lo"><div>${top}<div class="wg-s">${esc(diff)}</div></div><div>${this.wxLine(l.st,on?now:l.from,on?"now":"on arrival")}
+   <div class="wg-s">${esc(durText(l.h))} · leave ${esc(this.wk(l.to,tz))}</div></div></div>`;
+  if(z!=="l")return h;
+  const w=this.wxOf(l.st),days=w?WX.days(w,Math.max(l.from,now),l.to,tz).slice(0,5):[];
+  if(days.length)h+=`<div class="wg-sp"></div><div class="wg-fc">${days.map(d=>`<div><span>${esc(dtf(tz,{weekday:"short"}).format(d.mid))}</span>${wxIcon(d.code,24)}<b class="num">${Math.round(d.hi)}°</b><em class="num">${Math.round(d.lo)}°</em></div>`).join("")}</div>
+   <div class="wg-s" style="margin-top:6px">Sunrise ${esc(hm(new Date(days[0].rise),tz))} · sunset ${esc(hm(new Date(days[0].set),tz))}</div>`;
+  else h+=`<div class="wg-sp"></div><p class="wg-e">${w?"The forecast reaches 16 days ahead.":"The forecast appears once Contrail is online."}</p>`;
+  return h},
+
+ limits(z,c){const L=Duty.limits();if(!L.length||!Duty.periods().length)return this.empty(this.IC.gauge,"Flight time limits",L.length?"Your limits show once you have flights in your logbook.":"Set your limits in Settings.");
+  const s=Duty.sums(c.now),R=L.map(([k,l,lim])=>({k,l,lim,v:s[k],r:s[k]/lim})).sort((a,b)=>b.r-a.r);
+  if(z==="s"){const t=R[0],a=Math.min(1,t.r),C=2*Math.PI*30;return this.hd(this.IC.gauge,"Limits",Duty.col(t.r))+`<div class="wg-ring"><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="none" stroke="var(--surface-2)" stroke-width="7"/><circle cx="36" cy="36" r="30" fill="none" stroke="${Duty.col(t.r)}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(a*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 36 36)"/></svg><b class="num">${Math.round(t.r*100)}%</b></div>
+   <div class="wg-s" style="text-align:center">${esc(t.l)}</div>`}
+  return this.hd(this.IC.gauge,"Flight time limits")+`<div class="wg-me">${R.slice(0,3).map(t=>`<div><span>${esc(t.l)}</span><b class="num">${HM(t.v)}<small> / ${nf0.format(t.lim)}</small></b><div class="wg-bar"><i style="width:${Math.min(100,t.r*100).toFixed(1)}%;background:${Duty.col(t.r)}"></i></div></div>`).join("")}</div>`},
+
+ clock(z,c){const E=[{lab:"Home",code:c.home}];
+  if(c.live)E.push({lab:"Landing in",code:c.live.arr});else if(c.here&&c.here!==c.home)E.push({lab:"Here",code:c.here});
+  if(c.f&&!c.live&&!E.some(e=>e.code===c.f.arr))E.push({lab:"Next",code:c.f.arr});
+  E.push({lab:"UTC",tz:"UTC"});const now=new Date(c.now),dH=ymdIn(now,c.tzH);
+  const cell=e=>{const tz=e.tz||tzOf(e.code),d=ymdIn(now,tz),rel=d>dH?" +1":d<dH?" −1":"";return`<div><span>${esc(e.lab)}</span><b class="num">${esc(hm(now,tz))}<small>${rel}</small></b><em>${esc(e.code?shortCity(e.code):"Coordinated")}</em></div>`};
+  return this.hd(CICO.clock,"World clock")+`<div class="wg-sp"></div><div class="wg-clk ${z}">${E.slice(0,z==="s"?2:4).map(cell).join("")}</div>`},
+
+ year(z,c){const y=c.today.slice(0,4),now=c.now,fl=FL.filter(f=>f.cat!=="X"&&f.inn&&+f.inn<=now&&f.out&&ymdIn(f.out,tzOf(f.dep)).slice(0,4)===y),O=fl.filter(f=>f.cat==="O");
+  const bh=O.reduce((s,f)=>s+(f.bh||0),0),km=fl.reduce((s,f)=>s+(f.km||0),0),ct=new Set(fl.map(f=>ap(f.arr)&&ap(f.arr)[1]).filter(Boolean));
+  if(z==="s")return this.hd(CICO.sun,y,"var(--dh)")+`<div class="wg-sp"></div><div class="wg-big num">${HM(bh)}</div><div class="wg-s">block hours so far</div><div class="wg-s" style="margin-top:6px">${O.length} sectors · ${ct.size} ${ct.size===1?"country":"countries"}</div>`;
+  return this.hd(CICO.sun,y+" so far","var(--dh)")+`<div class="wg-sp"></div><div class="wg-st four">${this.stat("Block",HM(bh))}${this.stat("Sectors",nf0.format(O.length))}${this.stat("Countries",String(ct.size))}${this.stat("Distance",km>=1e4?nf0.format(km/1000)+"k km":nf0.format(km)+" km")}</div>`},
+
+ off(z,c){const D=Cal.data();let d=null;for(let i=0;i<120;i++){const x=addDays(c.today,i);if(this.dayOff(x,D)){d=x;break}}
+  if(!d)return this.empty(CICO.home,"Next day off","No day off on your roster yet.");
+  const i=Math.round((Date.parse(d)-Date.parse(c.today))/864e5),ym=c.today.slice(0,7),[y,m]=ym.split("-").map(Number),nd=new Date(Date.UTC(y,m,0)).getUTCDate();
+  let left=0;for(let k=Number(c.today.slice(8));k<=nd;k++)if(this.dayOff(ymdOf(y,m,k),D))left++;
+  const lab=i===0?"Today":i===1?"Tomorrow":"in "+i+" days",ci=codeInfo((D.get(d).du.find(u=>{const k=codeInfo(u.code).kind;return k==="off"||k==="leave"})||{}).code);
+  return this.hd(CICO.home,"Next day off","var(--ok)")+`<div class="wg-sp"></div><div class="wg-big num">${esc(lab)}</div><div class="wg-s">${esc(dtf("UTC",{weekday:"long",day:"numeric",month:"short"}).format(new Date(d+"T12:00:00Z")))}${ci.label&&ci.label!=="Day off"?", "+esc(ci.label):""}</div>
+   <div class="wg-s" style="margin-top:6px">${left} left this month</div>`},
+
+ // what tapping a widget opens
+ act(k,c){if(k==="flight")return c.f?()=>Trip.open(c.f.id):()=>go("add");if(k==="layover"){const l=this.lay(c);return l&&l.f?()=>Trip.open(l.f.id):null}
+  if(k==="roster"||k==="off")return()=>{Log.view="month";Log.ym=null;go("log")};if(k==="month"||k==="limits"||k==="year")return()=>go("stats");return null},
+ render(){const g=document.getElementById("wgrid");if(!g)return;const c=this.ctx(),L=this.list();this.mk=c.tzH+new Date(c.now).getMinutes();
+  document.getElementById("wdate").textContent=dtf(c.tzH,{weekday:"long",day:"numeric",month:"long"}).format(c.now);
+  const eb=document.getElementById("wedit");eb.textContent=this.edit?"Done":"Edit";eb.classList.toggle("pri",this.edit);
+  g.classList.toggle("editing",this.edit);
+  g.innerHTML=L.map((w,i)=>{let b;try{b=this[w.k](w.z,c)}catch(e){b=this.empty(CICO.dot,this.T[w.k].n,"This widget couldn't load.")}
+   const tap=!this.edit&&this.act(w.k,c);
+   return`<div class="wg ${w.z}" data-i="${i}"${tap?` role="button" tabindex="0" aria-label="${esc(this.T[w.k].n)}"`:""}><div class="wg-in">${b}</div>${this.edit?`<div class="wg-ctl">
+    <button class="wg-x" data-x="${i}" aria-label="Remove ${esc(this.T[w.k].n)}">&minus;</button>
+    ${this.T[w.k].z.length>1?`<div class="wg-sz">${[...this.T[w.k].z].map(z=>`<button data-z="${z}" data-wi="${i}" class="${z===w.z?"on":""}" aria-label="${this.ZN[z]}">${this.ZN[z][0]}</button>`).join("")}</div>`:"<span></span>"}
+    <div class="wg-mv"><button data-mv="-1" data-wi="${i}" aria-label="Move earlier" ${i?"":"disabled"}>&lsaquo;</button><button data-mv="1" data-wi="${i}" aria-label="Move later" ${i<L.length-1?"":"disabled"}>&rsaquo;</button></div></div>`:""}</div>`}).join("");
+  const ft=document.getElementById("wfoot");
+  ft.innerHTML=this.edit?`<div class="d-acts" style="margin-top:14px"><button class="btn pri" id="wadd">Add a widget</button><button class="btn" id="wreset">Reset</button></div>
+   <div class="panel set" style="margin-top:14px"><div class="it" style="border:0;padding:4px 0;min-height:0"><span class="lab">Open Contrail on Today<small>Start here instead of the globe</small></span><label class="sw"><input type="checkbox" id="wstart" ${lsGet("contrail.start","globe")==="today"?"checked":""} aria-label="Open Contrail on Today"><span></span></label></div></div>`
+   :L.length?`<p class="note" style="margin-top:14px">Tap Edit to add, remove, resize or move widgets. iPhone doesn't let web apps put widgets on the Home Screen, so they live here.</p>`:`<p class="note">No widgets yet. Tap Edit, then Add a widget.</p>`;
+  g.querySelectorAll(".wg[role=button]").forEach(el=>{const f=this.act(L[+el.dataset.i].k,c);el.onclick=f;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}}});
+  g.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{L.splice(+b.dataset.x,1);this.put(L)});
+  g.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{L[+b.dataset.wi].z=b.dataset.z;this.put(L)});
+  g.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{const i=+b.dataset.wi,j=i+Number(b.dataset.mv);if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];this.put(L)});
+  const a=ft.querySelector("#wadd");if(a)a.onclick=()=>this.pick();
+  const r=ft.querySelector("#wreset");if(r)r.onclick=()=>{try{localStorage.removeItem(this.KEY)}catch(e){}this.render()};
+  const s=ft.querySelector("#wstart");if(s)s.onchange=()=>lsSet("contrail.start",s.checked?"today":"globe")},
+ pick(){Sheet.open(`<h2 style="margin-top:6px">Add a widget</h2><div class="wg-pick">${Object.entries(this.T).map(([k,t])=>`<div class="panel"><b>${esc(t.n)}</b><p class="small" style="margin:2px 0 8px">${esc(t.d)}</p><div class="d-acts" style="margin:0">${[...t.z].map(z=>`<button class="btn sm" data-add="${k}" data-z="${z}">${this.ZN[z]}</button>`).join("")}</div></div>`).join("")}</div>`,el=>{
+  el.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const L=this.list();L.push({k:b.dataset.add,z:b.dataset.z});Sheet.close();this.put(L);
+   const g=document.getElementById("wgrid"),last=g&&g.lastElementChild;if(last)last.scrollIntoView({behavior:"smooth",block:"center"})})})},
+ init(){document.getElementById("wedit").onclick=()=>{this.edit=!this.edit;this.render()};
+  // keep the clocks and countdowns current while Today is open
+  setInterval(()=>{if(CUR!=="today"||document.hidden||this.edit)return;const c=Cal.home(),k=tzOf(c)+new Date().getMinutes();if(k!==this.mk)this.render()},5000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&CUR==="today")this.render()})}
+};
 const Rot={a:0,
  set(){const R=document.documentElement,land=innerWidth>innerHeight&&innerHeight<520&&matchMedia("(pointer:coarse)").matches;
   let o=typeof window.orientation==="number"?window.orientation:(screen.orientation?screen.orientation.angle:90);if(o>180)o-=360;
@@ -2896,6 +3152,7 @@ document.addEventListener("touchmove",e=>{if(e.touches.length>1&&e.target.id!=="
 function boot(){
   build();Log.init();updateBadge();
   if(window.d3){Globe.init();Live.init()}else{document.getElementById("fc").innerHTML=`<div class="fc-state">The globe needs a connection the first time it opens.</div>`}
+  Widgets.init();if(lsGet("contrail.start","globe")==="today")go("today");
   initCaps();
   setTimeout(()=>{Miles.check();Backup.check()},2500);setTimeout(()=>{if(!document.hidden)ADSBDB.fill()},9000);setTimeout(()=>Airports.scan(),1200);
   setInterval(()=>{Inbound.tick();Pax.tick()},60000);setInterval(()=>{if((Globe.per==="ahead"||Globe.per==="next")&&Globe.on&&!document.hidden)Globe.rebuild()},60000);setInterval(()=>{if(window.d3)Inbound.follow()},20000);addEventListener("online",()=>{if(window.d3)Inbound.follow();Inbound.tick()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(()=>Inbound.tick(),1500)});setTimeout(()=>Inbound.tick(),4000);

@@ -1,13 +1,13 @@
 // Contrail offline cache. Bump VERSION with every release so phones pick up the new app.
-const VERSION = "contrail-2.28";
+const VERSION = "contrail-2.29";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./favicon-32.png", "./airports.json"];
 // libraries the app needs, saved at install so the app works offline from the start
 const LIBS = ["https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js", "https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js", "https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(async c => {
     await c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })));
-    // keep libraries from the previous version, fetch any that are missing; none of this may block the install
-    for (const u of LIBS) { try { const old = await caches.match(u); if (old) await c.put(u, old); else await c.put(u, await fetch(new Request(u, { mode: "no-cors" }))); } catch (e) {} }
+    // keep libraries from the previous version, fetch any that are missing; none of this may block the install, and a slow connection gives up after 15 seconds
+    for (const u of LIBS) { try { const old = await caches.match(u); if (old) await c.put(u, old); else await c.put(u, await timed(new Request(u, { mode: "no-cors" }), 15000)); } catch (e) {} }
   }));
   self.skipWaiting();
 });
