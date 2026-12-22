@@ -9,7 +9,7 @@ This page is shown in Contrail's **Wake Up** tab, in a frame that grows with it.
 - **Hotel pickups:** unchanged. Wake-up is 1h20 before, leave room 20 min before, and the pickup falls in the 24 hours before the flight.
 - **Alarms:** `shortcuts://run-shortcut?name=E-Gate Alarm`, text `h:mm AM|label` per line. The shortcut on the owner's phone keeps that name.
 - **Widget:** `scriptable:///run/WakeUp?d=<json>`. Changing `scriptable/WakeUp.js` means the owner has to paste it into Scriptable again.
-- **Drive:** TomTom Routing, satellite and traffic flow tiles, with the owner's key in `contrail.ttkey` (this device only). The destination is the owner's Waze pin, the Kiss & Fly by Terminal 1. Hidden outside mainland Portugal. Uber and Bolt prices are estimates (`FARE`): neither offers a usable price API, and Uber's terms forbid comparing its API prices with competitors. Bolt's link format (`taxify://`) is unofficial.
+- **Drive:** TomTom Routing with the owner's key in `contrail.ttkey` (this device only). The map is drawn on a canvas from OpenFreeMap's vector tiles (`Base`), with no names on it. The destination is the owner's Waze pin, the Kiss & Fly by Terminal 1. Hidden outside mainland Portugal. Uber and Bolt prices are estimates (`FARE`): neither offers a usable price API, and Uber's terms forbid comparing its API prices with competitors. Bolt's link format (`taxify://`) is unofficial.
 - **Storage:** `wkduties`, `wksent`, `wkloc`. The old app's `egp`, `egw` and `egbus` are left alone.
 
 Run `node wakeup/tests/regression.cjs` from the repo root after any change here.

@@ -75,16 +75,16 @@ details.card[open]>summary::after{transform:rotate(-135deg);margin-bottom:-2px}
 .sv{display:flex;align-items:center;gap:6px}.al.sm svg{width:20px;height:20px}
 #wg{color:var(--acc);margin-left:auto}#wg.stale:after{content:" •"}#cps{margin-top:10px}
 .sct{color:var(--mute);font-weight:500}
-/* the drive to the airport: satellite map with live traffic, time on it, one row of buttons under it */
+/* the drive to the airport: plain map in Contrail's colours, time on it, one row of buttons under it */
 .drive{padding:0;overflow:hidden}
-.dmap{position:relative;height:212px;overflow:hidden;background:#0B1626;color:#fff;cursor:pointer}
-.dmap img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}.dmap img.fl{opacity:.6}
-.dmap svg{position:absolute;z-index:1;inset:0;width:100%;height:100%}
-.dmap:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(5,12,22,.86));pointer-events:none}
+.dmap{--land:#E6ECF4;--fade:255,255,255;position:relative;height:236px;overflow:hidden;background:var(--land);cursor:pointer}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .dmap{--land:#13223A;--fade:14,28,46}}:root[data-theme="dark"] .dmap{--land:#13223A;--fade:14,28,46}
+.dmap canvas,.dmap svg{position:absolute;inset:0;width:100%;height:100%}.dmap svg{z-index:1}
+.dmap:after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(rgba(var(--fade),0),rgba(var(--fade),1) 92%);pointer-events:none}
 .dov{position:absolute;left:16px;right:16px;bottom:12px;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .dov b{display:block;font:700 34px/1 var(--round);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.dov b small{font-size:17px;font-weight:600;margin-left:4px;letter-spacing:0}
-.dov span{display:block;font-size:13px;color:rgba(255,255,255,.82);margin-top:5px}.dov .r{text-align:right;font-variant-numeric:tabular-nums}
-.dcp{position:absolute;top:7px;right:9px;z-index:2;font-size:9.5px;color:rgba(255,255,255,.72);text-shadow:0 1px 2px #000}
+.dov span{display:block;font-size:13px;color:var(--mute);margin-top:5px}.dov .r{text-align:right;font-variant-numeric:tabular-nums}
+.dcp{position:absolute;top:7px;right:9px;z-index:2;font-size:9px;color:var(--mute);opacity:.75}
 .dtxt{padding:14px 16px 0}.dtxt b{display:block;font:700 16px/1.3 var(--round)}.dtxt span{display:block;font-size:13px;color:var(--mute);margin-top:3px}.dtxt button{margin-top:12px;width:100%}
 .dgo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}
 .dgo button{background:var(--card2);color:var(--ink);padding:9px 4px;font:600 15px/1.25 var(--sans)}.dgo small{display:block;font-size:13px;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -123,7 +123,7 @@ html.emb #sc{padding:0}html.emb #sb{display:none}html.emb main{max-width:720px;p
   <button class="sec2" id="cps">Copy widget script</button>
 </div></details>
 <div class="foot"><button class="ghost" id="wg">Update widget</button></div>
-<p class="hint">Data stays on this device.<br>v2.0</p>
+<p class="hint">Data stays on this device.<br>v2.1</p>
 </main></div><div id="sb"></div>
 <script>
 // Inside Contrail (shown in its Wake Up tab), Contrail draws the page around this one and keeps it offline.
@@ -313,8 +313,8 @@ $("wg").onclick=sendWidget;
 $("cps").onclick=async()=>{const b=$("cps"),done=t=>{b.textContent=t;setTimeout(()=>b.textContent="Copy widget script",2500)},src=()=>fetch("scriptable/WakeUp.js",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()});
   try{if(window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({"text/plain":src().then(t=>new Blob([t],{type:"text/plain"}))})]);else await navigator.clipboard.writeText(await src());done("Copied. Paste it into Scriptable.")}
   catch(e){done("Couldn't copy. Open scriptable/WakeUp.js instead.")}};
-/* The drive to the work drop-off at Lisbon Airport (Kiss & Fly by Terminal 1 departures, the owner's own Waze pin): TomTom satellite tiles, live traffic and driving time,
-   with the owner's own key (saved by Contrail's Settings on this device). Only while in mainland Portugal.
+/* The drive to the work drop-off at Lisbon Airport (Kiss & Fly by Terminal 1 departures, the owner's own Waze pin): live traffic and driving time from TomTom,
+   with the owner's own key (saved by Contrail's Settings on this device), on a map drawn here from OpenStreetMap data. Only while in mainland Portugal.
    Neither Uber nor Bolt gives apps like this their prices, so those are estimates from typical Lisbon fares. */
 const T1={lat:38.76837,lon:-9.1291},EVERY=3*MIN,
  // the Spanish border (Natural Earth, simplified), closed far out at sea so the whole coast counts
@@ -323,6 +323,46 @@ const inPT=(lon,lat)=>{let c=false;for(let i=0,j=PT.length-1;i<PT.length;j=i++){
 // typical 2026 fares: start, per km, per minute, minimum; low and high. High adds a quarter for fees and mild demand.
 const FARE={bolt:[[1.1,.65,.12,3.8],[1.2,.8,.15,4.2]],uber:[[1.2,.7,.13,4],[1.3,.85,.16,4.5]]};
 const fare=(w,km,min)=>{const[l,h]=FARE[w].map(r=>Math.max(r[3],r[0]+r[1]*km+r[2]*min)),a=Math.round(l),b=Math.max(a+1,Math.round(h*1.25));return"€"+a+"–"+b};
+/* The map under the route: roads, water and green only, no names, in Contrail's colours. Free OpenStreetMap vector
+   tiles from OpenFreeMap, no key; they see which map squares are fetched, never the exact position. */
+const Base={url:null,tiles:new Map(),
+ pal(){const dark=getComputedStyle(document.documentElement).colorScheme.includes("dark");return dark?{land:"#13223A",green:"#173A3C",water:"#0A1728",air:"#1B2E4A",road:["#243954","#2F4868","#3D5A80"],edge:"#13223A"}:{land:"#E6ECF4",green:"#D2E5D9",water:"#BCD6EE",air:"#D8E0EA",road:["#F6F9FC","#FFFFFF","#FFFFFF"],edge:"#CBD6E3"}},
+ async tile(z,x,y){const k=z+"/"+x+"/"+y;if(this.tiles.has(k))return this.tiles.get(k);
+  if(!this.url)this.url=fetch("https://tiles.openfreemap.org/planet").then(r=>r.json()).then(j=>j.tiles[0]);
+  const p=this.url.then(u=>fetch(u.replace("{z}",z).replace("{x}",x).replace("{y}",y))).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>this.read(new Uint8Array(b)));
+  this.tiles.set(k,p);if(this.tiles.size>80)this.tiles.delete(this.tiles.keys().next().value);
+  p.catch(()=>{this.tiles.delete(k);this.url=null});return p},
+ // Mapbox vector tile: only the layers and the "class" the map draws
+ read(b){const dec=new TextDecoder(),want={water:1,park:1,landcover:1,landuse:1,transportation:1,aeroway:1},out={};
+  const each=(i,end,f)=>{const v=()=>{let r=0,m=1,c;do{c=b[i++];r+=(c&127)*m;m*=128}while(c&128);return r};while(i<end){const t=v(),n=t>>3,w=t&7;if(w===2){const l=v();f(n,i,i+l);i+=l}else if(w===0)f(n,v());else i+=w===5?4:8}};
+  const ints=(i,e)=>{const r=[];while(i<e){let v=0,s=0,c;do{c=b[i++];v|=(c&127)<<s;s+=7}while(c&128);r.push(v>>>0)}return r};
+  each(0,b.length,(n,s,e)=>{if(n!==3)return;let name="",ext=4096;const F=[],K=[],V=[];
+   each(s,e,(n,a,z)=>{if(n===1)name=dec.decode(b.subarray(a,z));else if(n===2)F.push([a,z]);else if(n===3)K.push(dec.decode(b.subarray(a,z)));else if(n===4){let q=null;each(a,z,(n,a,z)=>{if(n===1)q=dec.decode(b.subarray(a,z))});V.push(q)}else if(n===5)ext=a});
+   if(!want[name])return;const ck=K.indexOf("class"),L=out[name]=[];
+   for(const[a,z]of F){let g=null,c="",type=0;each(a,z,(n,a,z)=>{if(n===2){const t=ints(a,z);for(let i=0;i<t.length;i+=2)if(t[i]===ck)c=V[t[i+1]]||""}else if(n===3)type=a;else if(n===4)g=ints(a,z)});
+    if(!g||type<2)continue;const P=[];let x=0,y=0,cur=null;for(let i=0;i<g.length;){const m=g[i]&7,k=g[i++]>>3;if(m===7){if(cur)cur.push(cur[0],cur[1]);continue}for(let j=0;j<k;j++){x+=g[i]>>>1^-(g[i]&1);y+=g[i+1]>>>1^-(g[i+1]&1);i+=2;if(m===1)P.push(cur=[]);cur.push(x/ext,y/ext)}}
+    L.push({c,type,P})}});return out},
+ async draw(cv,w,h,ox,oy,S){const d=Math.min(3,devicePixelRatio||1),c=cv.getContext("2d"),C=this.pal();cv.width=w*d;cv.height=h*d;
+  const z=Math.max(0,Math.min(14,Math.ceil(Math.log2(S/256)))),n=2**z,t=S/n,Q=[];
+  for(let y=Math.max(0,Math.floor(oy*n));y<Math.min(n,(oy+h/S)*n);y++)for(let x=Math.floor(ox*n);x<(ox+w/S)*n;x++)Q.push([x,y]);
+  const T=(await Promise.all(Q.map(([x,y])=>this.tile(z,x,y).then(o=>({o,x:(x/n-ox)*S,y:(y/n-oy)*S}),()=>null)))).filter(Boolean);if(!cv.isConnected)return;
+  c.scale(d,d);c.fillStyle=C.land;c.fillRect(0,0,w,h);c.lineJoin=c.lineCap="round";
+  const go=(layer,ok,fill,sty,wd)=>{for(const k of T){const L=(k.o[layer]||[]).filter(f=>ok(f)&&(fill?f.type===3:f.type===2));if(!L.length)continue;
+    // each square only paints inside itself, so shared edges don't double up
+    c.save();c.beginPath();const a=Math.round(k.x*d)/d,b=Math.round(k.y*d)/d;c.rect(a,b,Math.round((k.x+t)*d)/d-a,Math.round((k.y+t)*d)/d-b);c.clip();c.beginPath();
+    for(const f of L){for(const p of f.P)for(let i=0;i<p.length;i+=2)c[i?"lineTo":"moveTo"](k.x+p[i]*t,k.y+p[i+1]*t);
+     // one shape at a time: river and sea overlap, and filled together they'd cancel out
+     if(fill){c.fillStyle=sty;c.fill("evenodd");c.beginPath()}}
+    if(!fill){c.strokeStyle=sty;c.lineWidth=wd;c.stroke()}c.restore()}};
+  go("landcover",f=>/^(wood|grass|farmland)$/.test(f.c)&&f.c!=="farmland",1,C.green);go("park",()=>true,1,C.green);go("landuse",f=>/^(cemetery|pitch|stadium)$/.test(f.c),1,C.green);
+  go("water",()=>true,1,C.water);
+  const m=Math.max(.55,Math.min(2.2,2**((Math.log2(S/256)-13)*.6)));
+  go("aeroway",()=>true,1,C.air);go("aeroway",f=>f.c==="runway",0,C.air,5*m);go("aeroway",f=>f.c==="taxiway",0,C.air,1.6*m);
+  // the further out, the fewer roads: small streets and tertiary roads only come in close up
+  const Z=Math.log2(S/256),R=[[Z>14.2?/^(minor|service)$/:/^minor$/,Z>13?1.3:0,0],[Z>11.6?/^(tertiary|secondary)$/:/^secondary$/,Z>13?2.3:1.9,1],[/^(primary|trunk|motorway)$/,3.4,2]].filter(r=>r[1]);
+  // light roads need an edge to stand out; dark ones don't
+  for(const[re,wd,i]of R)if(C.edge!==C.land&&i)go("transportation",f=>re.test(f.c),0,C.edge,wd*m+1);
+  for(const[re,wd,i]of R)go("transportation",f=>re.test(f.c),0,C.road[i],wd*m)}};
 const Drive={on:false,pos:null,r:null,at:0,busy:false,err:"",box:$("drive"),
  key(){try{return localStorage.getItem("contrail.ttkey")||""}catch(e){return""}},
  ok(v){try{if(v!==undefined)v?localStorage.setItem("wkloc","1"):localStorage.removeItem("wkloc");return localStorage.getItem("wkloc")==="1"}catch(e){return false}},
@@ -363,7 +403,7 @@ const Drive={on:false,pos:null,r:null,at:0,busy:false,err:"",box:$("drive"),
   const go=(a,n,s)=>`<button data-go="${a}">${n}<small>${s}</small></button>`;
   this.box.hidden=false;
   const m=r?Math.max(1,Math.round(r.sec/60)):0,h=Math.floor(m/60),dm=Math.round(r?r.delay/60:0);
-  this.box.innerHTML=(r?`<div class="dmap" role="button" tabindex="0" aria-label="${m} minutes to Lisbon Airport Terminal 1. Update"><div id="dtl"></div><i class="dcp" style="font-style:normal">© TomTom</i>
+  this.box.innerHTML=(r?`<div class="dmap" role="button" tabindex="0" aria-label="${m} minutes to Lisbon Airport Terminal 1. Update"><div id="dtl"></div><i class="dcp" style="font-style:normal">© OpenStreetMap · OpenMapTiles · TomTom</i>
     <div class="dov"><div><b>${h?h+"<small>h</small> "+pad(m%60):m}<small>min</small></b><span>to Terminal 1 departures</span></div><div class="r"><span>arrive ${hm(Date.now()+r.sec*1000)}</span><span>${dm>0?"+"+dm+" min traffic":"no delays"}</span></div></div></div>`
    :`<div class="dtxt"><b>Terminal 1 departures</b><span>${this.err?esc(this.err):k?"":"Add your free TomTom key for the map and live traffic."}</span>${k?this.err?"<button data-re>Try again</button>":"":"<button data-key>Add key in Settings</button>"}</div>`)
    +(pend?`<div class="dby${pend.taxi<plan(pend.t).taxi?" late":""}">${pend.taxi<=Date.now()?"Leave now":"Taxi by "+hm(pend.taxi)} for your ${hm(pend.t)} report</div>`:"")
@@ -374,14 +414,9 @@ const Drive={on:false,pos:null,r:null,at:0,busy:false,err:"",box:$("drive"),
   const X=l=>(l+180)/360,Y=l=>{const s=Math.sin(l*Math.PI/180);return.5-Math.log((1+s)/(1-s))/(4*Math.PI)},P=r.pts.map(([a,b])=>[X(a),Y(b)]);
   const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),pad=26,low=74;
   const S=Math.min((w-2*pad)/Math.max(x1-x0,1e-9),(h-pad-low)/Math.max(y1-y0,1e-9),256*2**16),ox=(x0+x1)/2-w/2/S,oy=(y0+y1)/2-(pad+(h-pad-low)/2)/S;
-  const z=Math.min(19,Math.max(1,Math.ceil(Math.log2(S/256)+(devicePixelRatio>1?.6:0)))),n=2**z,t=S/n,k=encodeURIComponent(this.key());let img="";
-  // positions are rounded to whole pixels edge by edge, so no hairlines show between tiles
-  const tile=(u,c)=>{for(let j=Math.floor(oy*n);j<(oy+h/S)*n;j++)for(let i=Math.floor(ox*n);i<(ox+w/S)*n;i++){if(j<0||j>=n)continue;const a=Math.round((i/n-ox)*S),b=Math.round((j/n-oy)*S),e=Math.round(((i+1)/n-ox)*S),f=Math.round(((j+1)/n-oy)*S);
-    img+=`<img class="${c}" alt="" src="${u(z,i,j)}" style="left:${a}px;top:${b}px;width:${e-a}px;height:${f-b}px" onerror="this.remove()">`}};
-  tile((z,x,y)=>`https://api.tomtom.com/map/1/tile/sat/main/${z}/${x}/${y}.jpg?key=${k}`,"");
-  const age=Math.floor(this.at/EVERY);tile((z,x,y)=>`https://api.tomtom.com/traffic/map/4/tile/flow/relative0-dark/${z}/${x}/${y}.png?key=${k}&t=${age}`,"fl");
   const xy=P.map(p=>[(p[0]-ox)*S,(p[1]-oy)*S]),ln=(a,b)=>"M"+xy.slice(a,b+1).map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L"),A=xy[0],B=xy[xy.length-1];
-  el.innerHTML=img+`<svg fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ln(0,xy.length)}" stroke="#fff" stroke-width="7.5"/><path d="${ln(0,xy.length)}" stroke="#2C8FE8" stroke-width="4.5"/>${r.jam.map(([a,b,m])=>`<path d="${ln(a,b)}" stroke="${m>=3?"#E5483B":"#F2A93B"}" stroke-width="4.5"/>`).join("")}<circle cx="${A[0]}" cy="${A[1]}" r="7" fill="#2C8FE8" stroke="#fff" stroke-width="3"/><circle cx="${B[0]}" cy="${B[1]}" r="7" fill="#fff" stroke="#0D1B2E" stroke-width="3.5"/></svg>`},
+  el.innerHTML=`<canvas></canvas><svg fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ln(0,xy.length)}" stroke="var(--land)" stroke-width="8.5"/><path d="${ln(0,xy.length)}" stroke="var(--acc)" stroke-width="5"/>${r.jam.map(([a,b,m])=>`<path d="${ln(a,b)}" stroke="var(${m>=3?"--r":"--y"})" stroke-width="5"/>`).join("")}<circle cx="${A[0]}" cy="${A[1]}" r="7" fill="var(--acc)" stroke="#fff" stroke-width="3"/><circle cx="${B[0]}" cy="${B[1]}" r="7" fill="#fff" stroke="var(--acc)" stroke-width="3.5"/></svg>`;
+  Base.draw(el.firstChild,w,h,ox,oy,S)},
  tick(){if(this.on&&!document.hidden&&this.ok()&&navigator.onLine&&Date.now()-this.at>EVERY)this.go(true)},
  // each app opens with the route from where you are. Bolt publishes no link format; this is the one its app is known to use.
  link(a){const n=encodeURIComponent("Lisbon Airport, Terminal 1 Departures"),{lat,lon}=T1;
@@ -394,6 +429,8 @@ $("drive").onclick=e=>{const g=e.target.closest("[data-go]");
   else if(e.target.closest("[data-loc],[data-re],.dmap"))Drive.go(true)};
 $("drive").onkeydown=e=>{if(e.target.matches(".dmap")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();Drive.go(true)}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Drive.on&&Drive.ok())Drive.go(Date.now()-Drive.at>MIN)});
+// new colours when the look changes
+new MutationObserver(()=>Drive.fit()).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>Drive.fit());
 {let w=innerWidth;addEventListener("resize",()=>{if(innerWidth!==w){w=innerWidth;Drive.fit()}})}
 setInterval(()=>Drive.tick(),15000);
 // Contrail says when its Wake Up tab is open; on its own page the drive is always on.

@@ -182,20 +182,20 @@ let base;
   console.log("\n== Drive to the airport (TomTom mocked)");
   const drive = async (tz, geo, o = {}) => {
     const c = await b.newContext({ ...devices["iPhone 13"], timezoneId: tz, serviceWorkers: "block", ...(geo ? { geolocation: { latitude: geo[0], longitude: geo[1] }, permissions: ["geolocation"] } : {}) });
-    const calls = []; await c.route(/api\.tomtom\.com/, q => { const u = q.request().url(); calls.push(u);
-      if (!/calculateRoute/.test(u)) return q.fulfill({ status: 404 });
-      if (o.status) return q.fulfill({ status: o.status, body: "{}", headers: { "access-control-allow-origin": "*" } });
+    const calls = []; await c.route(/openfreemap/, q => { calls.push(q.request().url()); return q.fulfill({ status: 404 }) }); await c.route(/api\.tomtom\.com/, q => { const u = q.request().url(); calls.push(u);
+            if (o.status) return q.fulfill({ status: o.status, body: "{}", headers: { "access-control-allow-origin": "*" } });
       const sec = /arriveAt/.test(u) ? o.later || 1500 : o.sec || 1500;
-      q.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ routes: [{ summary: { lengthInMeters: 8000, travelTimeInSeconds: sec, trafficDelayInSeconds: 300 }, legs: [{ points: [[38.7139, -9.1394], [38.73, -9.145], [38.75, -9.14], [38.76837, -9.1291]].map(([latitude, longitude]) => ({ latitude, longitude })) }], sections: [{ sectionType: "TRAFFIC", startPointIndex: 1, endPointIndex: 2, magnitudeOfDelay: 3 }] }] }) }) });
+      q.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ routes: [{ summary: { lengthInMeters: 8000, travelTimeInSeconds: sec, trafficDelayInSeconds: 300 }, legs: [{ points: [[38.7139, -9.1394], [38.73, -9.145], [38.75, -9.14], [38.76837, -9.1291]].map(([latitude, longitude]) => ({ latitude, longitude })) }], sections: [{ sectionType: "TRAFFIC", startPointIndex: 1, endPointIndex: 2, magnitudeOfDelay: 3 }, { sectionType: "IMPORTANT_ROAD_STRETCH", startPointIndex: 1, endPointIndex: 3, importantRoadStretchIndex: 0, streetName: { text: "Avenida <Teste>" } }] }] }) }) });
     const p = await c.newPage(); p.errs = []; p.calls = calls; p.on("pageerror", e => p.errs.push(e.message)); await p.goto(base);
     await p.evaluate(o => { if (o.key !== false) localStorage.setItem("contrail.ttkey", "k".repeat(32)); if (!o.fresh) localStorage.setItem("wkloc", "1"); if (o.rep) localStorage.setItem("wkduties", JSON.stringify([{ t: Date.now() + o.rep * 6e4 }])) }, o);
     calls.length = 0; await p.reload(); await p.waitForTimeout(900); return p };
   const txt = p => p.locator("#drive").innerText().then(t => t.replace(/\s+/g, " "));
   p = await drive("Europe/Lisbon", [38.7139, -9.1394], { rep: 300 }); let D = await txt(p);
-  ok(/^© TomTom 25min to Terminal 1 departures arrive \d\d:\d\d \+5 min traffic Taxi by \d\d:\d\d for your/.test(D), "25 min, arrival, traffic and taxi time: " + D);
+  ok(/^© OpenStreetMap · OpenMapTiles · TomTom 25min to Terminal 1 departures arrive \d\d:\d\d \+5 min traffic Taxi by \d\d:\d\d for your/.test(D), "25 min, arrival, traffic and taxi time: " + D);
   ok(/Bolt €9–14 Uber €10–15 Waze 8\.0 km/.test(D), "estimated prices in line with published 8 km fares: " + D);
   ok(await p.evaluate(() => { const t = Drive.r.by; return t.taxi === Math.floor((plan(t.t).arr - 1500e3) / 6e4) * 6e4 }) && await p.locator(".dby.late").count() === 1, "25 min ride: taxi 5 min earlier than usual, highlighted");
-  ok(p.calls.some(u => /calculateRoute\/38\.71390,-9\.13940:38\.76837,-9\.1291\//.test(u)) && p.calls.some(u => /tile\/sat\/main/.test(u)) && p.calls.some(u => /flow\/relative0-dark/.test(u)), "route, satellite and traffic asked from TomTom");
+  ok(p.calls.some(u => /calculateRoute\/38\.71390,-9\.13940:38\.76837,-9\.1291\//.test(u)) && p.calls.some(u => /openfreemap/.test(u)) && !p.calls.some(u => /openfreemap/.test(u) && /38\.71|k{9}/.test(u)), "route asked from TomTom, map squares from OpenFreeMap without position or key");
+  ok(await p.locator("#drive svg text").count() === 0 && await p.locator("#drive svg path").count() >= 3, "route drawn with no street names, and still there when the map squares fail");
   for (const [a, want] of [["uber", /^uber:\/\/\?action=setPickup&pickup=my_location&dropoff%5Blatitude%5D=38\.76837&dropoff%5Blongitude%5D=-9\.1291/], ["bolt", /^taxify:\/\/action\/bookaride\?pickup=my_location&dropoff_latitude=38\.76837&dropoff_longitude=-9\.1291/], ["waze", /^waze:\/\/\?ll=38\.76837,-9\.1291&navigate=yes$/]])
     ok(want.test(await p.evaluate(a => Drive.link(a), a)), a + " opens with the route");
   ok(p.errs.length === 0, "no page errors (" + p.errs.join("; ") + ")"); await p.context().close();

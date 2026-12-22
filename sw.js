@@ -1,5 +1,5 @@
 // Contrail offline cache. Bump VERSION with every release so phones pick up the new app.
-const VERSION = "contrail-2.41";
+const VERSION = "contrail-2.42";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./favicon-32.png", "./airports.json", "./wakeup/index.html", "./wakeup/scriptable/WakeUp.js"];
 // libraries the app needs, saved at install so the app works offline from the start
 const LIBS = ["https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js", "https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js",
@@ -30,7 +30,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   // Flight data, maps and traffic, weather and exchange rates are always fetched fresh, never from the cache
-  if (["fr24api.flightradar24.com", "aerodatabox.p.rapidapi.com", "api.open-meteo.com", "open.er-api.com", "api.adsbdb.com", "api.tomtom.com"].includes(url.hostname)) return;
+  if (["fr24api.flightradar24.com", "aerodatabox.p.rapidapi.com", "api.open-meteo.com", "open.er-api.com", "api.adsbdb.com", "api.tomtom.com", "tiles.openfreemap.org"].includes(url.hostname)) return;
   // Wake Up (its own page in wakeup/, shown in Contrail's Wake Up tab): the newest copy if it arrives within
   // 3 seconds, otherwise the saved one. Only a real Wake Up page or file replaces the saved copy.
   const ROOT = new URL("./", self.location).pathname;
