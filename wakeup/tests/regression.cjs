@@ -207,7 +207,8 @@ let base;
   ok(/Add key in Settings/.test(D) && /Bolt €/.test(D) && p.calls.length === 0, "no key: asks for one, app buttons still work: " + D); await p.context().close();
   p = await drive("Europe/Lisbon", null, { fresh: true }); ok(/Use my location/.test(await txt(p)), "first time: asks with a button, not a surprise prompt"); await p.context().close();
   p = await drive("Asia/Bangkok", null, { fresh: true }); ok(await p.locator("#drive").isHidden(), "first time abroad: nothing shown"); await p.context().close();
-  p = await drive("Europe/Lisbon", [38.7139, -9.1394], { status: 403 }); ok(/didn't accept the key/.test(await txt(p)), "a refused key is explained"); await p.context().close();
+  for (const [status, re, m] of [[401, /doesn't recognise this key/, "an unknown key"], [403, /won't allow it here/, "a key without the right products"]]) {
+    p = await drive("Europe/Lisbon", [38.7139, -9.1394], { status }); ok(re.test(await txt(p)), m + " is explained"); await p.context().close() }
   })());
 
   S.push((async () => { let p, r;
