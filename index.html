@@ -369,7 +369,10 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .toast{position:fixed;left:50%;bottom:calc(70px + max(4px,calc(var(--sab) - 14px)));transform:translate(-50%,20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;transition:.2s;z-index:30;pointer-events:none;max-width:90%}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 /* crew tools */
-.set .numin{flex:none;width:86px;height:40px;border:0;border-radius:10px;background:var(--surface-2);color:var(--text);font:700 17px var(--round);text-align:center;padding:0 8px}
+.set .numin.txtin{width:150px;font-size:16px}.numin.datein{width:auto;min-width:140px;font-size:15px}
+.rules h3{margin:16px 0 6px}.rules h3:first-child{margin-top:0}.rules p{margin:0 0 8px;line-height:1.5}
+.rtab{width:100%;border-collapse:collapse;font:500 13px var(--sans);font-variant-numeric:tabular-nums;margin:4px 0 8px}.rtab th{text-align:right;color:var(--muted);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--hair)}.rtab td{text-align:right;padding:4px 6px;border-bottom:1px solid var(--hair)}.rtab th:first-child,.rtab td:first-child{text-align:left}
+.numin{flex:none;width:86px;height:40px;border:0;border-radius:10px;background:var(--surface-2);color:var(--text);font:700 17px var(--round);text-align:center;padding:0 8px}
 .lcard{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;max-width:560px;margin:0 auto;cursor:pointer}
 .rf{border:0;background:none;color:var(--muted);padding:2px;line-height:0;cursor:pointer;align-self:center}.rf.spin svg{animation:rf .9s linear infinite}@keyframes rf{to{transform:rotate(360deg)}}
 .fc-r{display:flex;align-items:center;gap:8px}
@@ -467,11 +470,7 @@ details.fold[open] summary::after{transform:rotate(-135deg);margin-bottom:-2px}
     <div class="seg" id="sseg" style="margin-top:10px"></div>
     <div id="stats"></div>
   </div></section>
-  <section class="tab" id="t-review" aria-label="Review"><div class="wrap">
-    <h1>Review</h1>
-    <p class="sub" id="revsub"></p>
-    <div id="revlist"></div>
-  </div></section>
+  <section class="tab" id="t-review" aria-label="Review"><div class="wrap" id="rvwrap"></div></section>
   <section class="tab" id="t-add" aria-label="Add and export"><div class="wrap" id="addwrap"></div></section>
   <section class="tab" id="t-set" aria-label="Settings"><div class="wrap" id="setwrap"></div></section>
 </main>
@@ -480,9 +479,9 @@ details.fold[open] summary::after{transform:rotate(-135deg);margin-bottom:-2px}
   <button data-t="today" aria-label="Today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="3.5" width="7.3" height="7.3" rx="2.2"/><rect x="13.2" y="3.5" width="7.3" height="7.3" rx="2.2"/><rect x="3.5" y="13.2" width="17" height="7.3" rx="2.2"/></svg>Today</button>
   <button data-t="log" aria-label="Logbook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Logbook</button>
   <button data-t="stats" aria-label="Statistics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/></svg>Stats</button>
-  <button data-t="review" aria-label="Review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12.5l4 4L19 7"/></svg>Review<span class="badge" id="rbadge" hidden></span></button>
+  <button data-t="review" aria-label="Review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12.5l4 4L19 7"/></svg>Review</button>
   <button data-t="add" aria-label="Add and export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add</button>
-  <button data-t="set" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>Settings</button>
+  <button data-t="set" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>Settings<span class="badge" id="rbadge" hidden></span></button>
 </nav>
 </div>
 <div class="scrim" id="scrim"></div>
@@ -744,8 +743,8 @@ function editFlight(id){
    <label class="full">Report, local at ${esc(ra)} (leave empty if none)<input type="time" id="e-rep" value="${f.rep?esc(hm(f.rep,tzOf(ra))):""}"></label>
    <label>Aircraft<input id="e-ac" value="${esc(f.ac)}" placeholder="Boeing 777-300ER"></label>
    <label>Registration<input id="e-reg" value="${esc(f.reg)}" placeholder="A6-EGA" autocapitalize="characters"></label>
-   <label>Employer<input id="e-emp" value="${esc(f.emp)}" placeholder="Emirates"></label>
-   <label>Airline<input id="e-al" value="${esc(f.al)}" placeholder="Emirates"></label>
+   <label>Employer<input id="e-emp" value="${esc(f.emp)}" placeholder="${esc(Prof.emp())}"></label>
+   <label>Airline<input id="e-al" value="${esc(f.al)}" placeholder="${esc(Prof.emp())}"></label>
   </div>
   <p class="note" id="e-msg"></p>
   <div class="d-acts"><button class="btn pri" id="e-save">Save changes</button><button class="btn" id="e-cancel">Cancel</button><button class="btn" id="e-del" style="color:var(--x)">Delete flight</button></div>`,el=>{
@@ -782,7 +781,7 @@ const Find={
     for(const r of Array.isArray(rows)?rows:[]){const dep=r.orig_iata,arr=r.dest_iata_actual||r.dest_iata,o=Date.parse(r.datetime_takeoff||""),i=Date.parse(r.datetime_landed||"");if(!dep||!arr||!o)continue;
      if(ymdIn(new Date(o),tzOf(dep))!==date)continue;out.push({flt:no,dep,arr,out:new Date(o),inn:i>o?new Date(i):null,ac:r.type?FR24.typeName(r.type):"",reg:r.reg?String(r.reg).toUpperCase():"",al:"",src:"Flightradar24, take-off and landing",status:""})}}catch(e){err=err||e.message}}}
   return{out,err}},
- emp(){const c=new Map();for(const f of FL)if(f.cat==="O"&&f.emp)c.set(f.emp,(c.get(f.emp)||0)+1);return[...c.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]||"Emirates"},
+ emp(){if(Prof.on())return Prof.cfg().al;const c=new Map();for(const f of FL)if(f.cat==="O"&&f.emp)c.set(f.emp,(c.get(f.emp)||0)+1);return[...c.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]||"Emirates"},
  open(date,flt){const today=ymdIn(new Date(),tzOf(Cal.home()));date=date||today;let legs=[],pick=0,cat=lsGet("contrail.addcat","O");if(!CATN[cat]||cat==="X")cat="O";
   const keys=ADB.key()||FR24.key();let usual=null;
   Sheet.open(`<h2 style="margin-top:6px">Add a flight</h2>
@@ -817,7 +816,7 @@ const Find={
     document.getElementById("mform").scrollIntoView({block:"start",behavior:"smooth"})},60)};
    $("#af-own").onclick=own;
    if(flt)find()})},
- add(l,cat){const nf={flt:l.flt,dep:l.dep,arr:l.arr,out:l.out,inn:l.inn,cat,emp:cat==="P"?"":this.emp(),al:l.al,ac:l.ac,reg:l.reg,src:"M",tb:l.src==="AeroDataBox"?"s":"a"};
+ add(l,cat){const nf={flt:l.flt,dep:l.dep,arr:l.arr,out:l.out,inn:l.inn,cat,emp:cat==="P"?"":empOf(l.flt)||this.emp(),al:l.al,ac:l.ac,reg:l.reg,src:"M",tb:l.src==="AeroDataBox"?"s":"a"};
   if(!nf.inn){toast("That flight has no arrival time yet. Enter it yourself.");return}
   const m=findMatch(nf);if(m){toast(`You already have ${m.flt} ${m.dep}–${m.arr}, so nothing was added`);openFlight(m.id);return}
   addFlights([nf]);const a=store.add[store.add.length-1];
@@ -829,10 +828,10 @@ const Find={
 /* ---------- navigation ---------- */
 let CUR="globe";
 function go(t){CUR=t;document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("on",s.id==="t-"+t));document.querySelectorAll("#bar button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
-  if(t==="globe"&&Globe.ctx)Globe.resize();if(t==="today")Widgets.render();if(t==="log")Log.render();if(t==="stats")Stats.render();if(t==="review")Review.render();if(t==="add")AddUI.render();if(t==="set")Settings.render();Globe.active(t==="globe")}
+  if(t==="globe"&&Globe.ctx)Globe.resize();if(t==="today")Widgets.render();if(t==="log")Log.render();if(t==="stats")Stats.render();if(t==="add")AddUI.render();if(t==="set")Settings.render();Globe.active(t==="globe")}
 document.querySelectorAll("#bar button").forEach(b=>b.onclick=()=>go(b.dataset.t));
-function refreshAll(){clearTimeout(refreshAll.ms);refreshAll.ms=setTimeout(()=>Miles.check(),500);build();if(Globe.ctx){Globe.chips();Globe.rebuild()}updateBadge();if(CUR==="today")Widgets.render();if(CUR==="log")Log.render();if(CUR==="stats")Stats.render();if(CUR==="review")Review.render();if(CUR==="set")Settings.render()}
-function updateBadge(){const n=FL.filter(needsReview).length;const b=document.getElementById("rbadge");b.hidden=!n;b.textContent=n}
+function refreshAll(){clearTimeout(refreshAll.ms);refreshAll.ms=setTimeout(()=>Miles.check(),500);build();if(Globe.ctx){Globe.chips();Globe.rebuild()}updateBadge();if(CUR==="today")Widgets.render();if(CUR==="log")Log.render();if(CUR==="stats")Stats.render();if(CUR==="set")Settings.render()}
+function updateBadge(){const n=FL.filter(needsReview).length;const b=document.getElementById("rbadge");b.hidden=!n;b.textContent=n;b.parentElement.setAttribute("aria-label",n?`Settings, ${n} flight${n>1?"s":""} to review`:"Settings")}
 
 /* ---------- globe ---------- */
 const Globe={
@@ -1176,7 +1175,7 @@ const CALK={off:["home","var(--ok)"],free:["home","var(--muted)"],leave:["sun","
 
 /* ---------- logbook: month calendar, like a roster, and the full list ---------- */
 const Cal={
- home(){const o=FL.filter(f=>f.cat==="O");return baseOf(o.length?o[o.length-1]:{})},
+ home(){if(Prof.on())return Prof.cfg().base;const o=FL.filter(f=>f.cat==="O"&&f.t<=Date.now());return baseOf(o.length?o[o.length-1]:{})},
  // every day that has something: flights by their local departure day, duties, and the trip it belongs to
  data(){const key=FL.length+":"+(store.duties||[]).length+":"+HDUT.length+":"+(store.del||[]).length;if(this._f===FL&&this._k===key)return this._d;
   const D=new Map(),get=k=>{let x=D.get(k);if(!x){x={fl:[],ar:[],du:[],trip:null,band:null};D.set(k,x)}return x};
@@ -1430,10 +1429,10 @@ const Stats={scope:"all",
   const sec=(t,arr,col,desc)=>{if(!arr.length)return"";const top=new Map();for(const f of arr){const k=[f.dep,f.arr].sort().join("–");top.set(k,(top.get(k)||0)+1)}const tr=[...top.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]+(x[1]>1?" ("+x[1]+")":"")).join(", ");
    return`<h2>${t}</h2><div class="panel"><div class="kv" style="margin-top:0"><div><span class="num" style="color:${col}">${arr.length}</span><span>flights</span></div><div><span class="num" style="color:${col}">${HM(sum(arr,"bh"))}</span><span>hours in the air</span></div><div><span class="num" style="color:${col}">${nf0.format(sum(arr,"km"))}</span><span>kilometres</span></div></div><p class="note">${desc} Most flown: ${esc(tr)}.</p></div>`};
   // layovers
-  {const BASE={Emirates:"DXB",Ryanair:"DUB",euroAtlantic:"LIS"};const L=[];const ops=O.filter(f=>f.out&&f.inn);
-   for(let i=0;i<ops.length-1;i++){const a=ops[i],b=ops[i+1];const base=BASE[a.emp];if(!base||a.arr===base||a.arr!==b.dep)continue;const hrs=(b.out-a.inn)/36e5;if(hrs>=8&&hrs<240)L.push({st:a.arr,h:hrs,t:a.inn})}
+  {const L=[];const ops=O.filter(f=>f.out&&f.inn);
+   for(let i=0;i<ops.length-1;i++){const a=ops[i],b=ops[i+1];const base=a.emp&&baseOf(a);if(!base||a.arr===base||a.arr!==b.dep)continue;const hrs=(b.out-a.inn)/36e5;if(hrs>=8&&hrs<240)L.push({st:a.arr,h:hrs,t:a.inn})}
    if(L.length){const by=new Map();for(const l of L)by.set(l.st,(by.get(l.st)||0)+1);const fav=[...by.entries()].sort((a,b)=>b[1]-a[1])[0];const lo=L.slice().sort((a,b)=>b.h-a.h)[0];
-    h+=`<h2>Layovers</h2><div class="panel"><div class="kv" style="margin-top:0"><div><span class="num">${L.length}</span><span>layovers</span></div><div><span class="num">${HM(L.reduce((s,l)=>s+l.h,0)/L.length)}</span><span>average length</span></div><div><span class="num">${esc(shortCity(fav[0]))}</span><span>most often, ${fav[1]} times</span></div><div><span class="num">${Math.round(lo.h)} h</span><span>longest, ${esc(shortCity(lo.st))}</span></div></div><p class="note">Time on the ground away from base between operating sectors, for Emirates, Ryanair and euroAtlantic.</p></div>`}}
+    h+=`<h2>Layovers</h2><div class="panel"><div class="kv" style="margin-top:0"><div><span class="num">${L.length}</span><span>layovers</span></div><div><span class="num">${HM(L.reduce((s,l)=>s+l.h,0)/L.length)}</span><span>average length</span></div><div><span class="num">${esc(shortCity(fav[0]))}</span><span>most often, ${fav[1]} times</span></div><div><span class="num">${Math.round(lo.h)} h</span><span>longest, ${esc(shortCity(lo.st))}</span></div></div><p class="note">Time on the ground away from base between operating sectors, for each airline you have worked for.</p></div>`}}
   // duties
   {const ds=allDuties().filter(d=>d.date<=today).filter(d=>this.scope==="all"||(this.scope.startsWith("e:")?true:d.date.slice(0,4)===this.scope));
    const kinds={};for(const d of ds){const k=codeInfo(d.code).kind;kinds[k]=(kinds[k]||0)+1}
@@ -1453,9 +1452,10 @@ const Stats={scope:"all",
 };
 
 /* ---------- review ---------- */
+// flights to check live at the top of Settings; the Settings tab shows how many
 const Review={render(){
-  const items=FL.filter(needsReview);
-  document.getElementById("revsub").textContent=items.length?`${items.length} flight${items.length>1?"s":""} where your roster and Flighty disagree or something looks off. Choose how each should count.`:"Everything is checked. New conflicts from imports will show up here.";
+  const items=FL.filter(needsReview),box=document.getElementById("revbox");if(!box)return;box.hidden=!items.length;
+  document.getElementById("revsub").textContent=`${items.length} flight${items.length>1?"s":""} where your roster and Flighty disagree or something looks off. Choose how each should count.`;
   document.getElementById("revlist").innerHTML=items.map(f=>{const unknown=[f.dep,f.arr].filter(c=>!ap(c));return`<div class="card" data-id="${f.id}">
    <div class="fc-head"><div class="rt num" style="font-size:22px">${esc(f.dep)}–${esc(f.arr)}</div><span class="small">${esc(f.flt)}, ${f.out?esc(fullDate(f.out,tzOf(f.dep))):esc(f.date)}</span></div>
    <div class="why">${unknown.length?`Location of ${unknown.map(esc).join(" and ")} is unknown, so this flight is missing from the globe and distance totals.`:esc(f.note||"Please confirm this flight.")}</div>
@@ -1489,6 +1489,8 @@ const Settings={open:{},render(){
   const rg=(k,t,sub,min,max,step,fmt)=>`<div class="it col"><span class="lab" style="flex-direction:row;justify-content:space-between">${t}<span class="val" id="v-${k}">${fmt(S[k])}</span></span><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${S[k]}" aria-label="${t}">${sub?`<small class="small">${sub}</small>`:""}</div>`;
   const pct=v=>Math.round(v*100)+"%";
   document.getElementById("setwrap").innerHTML=`<h1>Settings</h1>
+  <div id="revbox" hidden><h2>To review</h2><p class="sub" id="revsub" style="margin-top:0"></p><div id="revlist"></div></div>
+  ${Tools.settings()}
   <h2>Routes on the globe</h2>
   <div class="set">
    ${rg("lw","Line thickness","Thinner lines make busy areas like Europe and the Gulf easier to read.",.3,2.5,.05,v=>v.toFixed(2).replace(/0$/,"")+"×")}
@@ -1521,7 +1523,6 @@ const Settings={open:{},render(){
   <div class="set" id="codes">${[...new Set(Object.keys(CODES0).concat(Object.keys(store.codes)).concat(allDuties().map(d=>d.code)))].sort().map(c=>{const ci=codeInfo(c);return`<div class="it"><span class="lab">${esc(c)}<small>${esc(ci.label)}</small></span><select data-code="${esc(c)}" style="border:0;background:var(--surface-2);border-radius:9px;padding:7px 8px;font-size:14px">${KINDS.map(([k,n])=>`<option value="${k}" ${ci.kind===k?"selected":""}>${n}</option>`).join("")}</select></div>`}).join("")}
    <div class="it"><input id="code-new" placeholder="New code, e.g. BLOCK" style="border:0;background:var(--surface-2);border-radius:9px;padding:9px 10px;font-size:15px;flex:1;min-width:0;text-transform:uppercase"><input id="code-lab" placeholder="Meaning" style="border:0;background:var(--surface-2);border-radius:9px;padding:9px 10px;font-size:15px;flex:1;min-width:0"><button class="btn sm pri" id="code-add">Add</button></div></div>
   </details>
-  ${Tools.settings()}
   <h2>Appearance</h2>
   <div class="seg" id="theme">${[["system","Match "+DEVF],["light","Light"],["dark","Dark"]].map(([k,l])=>`<button data-k="${k}" class="${store.theme===k?"on":""}">${l}</button>`).join("")}</div>
   ${STANDALONE?`<p class="note">The strip with the time and battery follows your ${DEVF}'s look from when Contrail opened. With Match ${DEVF} the app does the same, so they always match; it changes the next time you open Contrail.</p>`:""}
@@ -1545,8 +1546,8 @@ const Settings={open:{},render(){
    <div class="d-acts" style="margin-top:0"><button class="btn" id="bk-json">Save backup</button><button class="btn" id="bk-csv">Save logbook as CSV</button><label class="btn" style="display:inline-block">Restore backup<input type="file" id="bk-in" accept=".json,application/json" hidden></label></div>
    <p class="small" style="margin:10px 0 0">${esc(Backup.line())}</p>
   </div>
-  <p class="note" style="margin-top:30px">Contrail, version 2.30 (22 Dec 2026). Your logbook and settings are saved on this device${dbDoc?" and to your Claude account":""}. Save a backup now and then, and to move to another version of Contrail.</p>`;
-  const W=document.getElementById("setwrap");
+  <p class="note" style="margin-top:30px">Contrail, version 2.31 (22 Dec 2026). Your logbook and settings are saved on this device${dbDoc?" and to your Claude account":""}. Save a backup now and then, and to move to another version of Contrail.</p>`;
+  const W=document.getElementById("setwrap");Review.render();
   const lwp=()=>{const e=document.getElementById("lwp");if(e){e.style.height=Math.max(1,disp().lw*1.6)+"px";e.style.opacity=disp().op}};lwp();
   const upd=()=>{save();Globe._C=null;if(Globe.ctx)Globe.kick()};
   W.querySelectorAll(".sw input").forEach(c=>c.onchange=()=>{store.disp[c.dataset.k]=c.checked;upd()});
@@ -1602,7 +1603,7 @@ const AddUI={rendered:false,pending:null,
    <label>Date<input type="date" id="m-date"></label><label>Flight<input id="m-flt" placeholder="EK031" autocapitalize="characters"></label>
    <label>From<input id="m-dep" placeholder="DXB" maxlength="3" autocapitalize="characters"></label><label>To<input id="m-arr" placeholder="LHR" maxlength="3" autocapitalize="characters"></label>
    <label>Out, local<input type="time" id="m-out"></label><label>In, local<input type="time" id="m-in"></label>
-   <label>Counts as<select id="m-cat"><option value="O">Operating</option><option value="D">Deadhead</option><option value="P">Personal</option></select></label><label>Employer<input id="m-emp" value="Emirates"></label>
+   <label>Counts as<select id="m-cat"><option value="O">Operating</option><option value="D">Deadhead</option><option value="P">Personal</option></select></label><label>Employer<input id="m-emp" value="${esc(Prof.emp())}"></label>
    <label>Aircraft<input id="m-ac" placeholder="Boeing 777-300ER"></label><label>Registration<input id="m-reg" placeholder="A6-EGA" autocapitalize="characters"></label>
   </div>
   <div class="d-acts"><button class="btn pri" id="m-add">Add flight</button></div><p class="note" id="m-msg"></p>
@@ -1810,7 +1811,7 @@ async function parseRBCsv(txt){
     const dep=m?m[1]:p[2].toUpperCase(),arr=m?m[2]:p[3].toUpperCase();let flt=m?loc.replace(/^\(\d{4}Z-\d{4}Z\)\s*/,"").trim():(p[1]||"");
     if(/^TAXI|^BUS|^CAR/i.test(flt))continue;
     const out=t(d,r[cST]),inn=t(md(r[cED])||d,r[cET]);const k=dep+arr+out.getTime();if(seen.has(k))continue;seen.add(k);
-    flights.push({date:out.toISOString().slice(0,10),flt,dep,arr,out,inn:inn>out?inn:null,rep:null,cat:p?"D":"O",emp:/^EK/.test(flt)?"Emirates":"",ac:"",reg:"",src:"R",tb:"r"});continue}
+    flights.push({date:out.toISOString().slice(0,10),flt,dep,arr,out,inn:inn>out?inn:null,rep:null,cat:p?"D":"O",emp:empOf(flt),ac:"",reg:"",src:"R",tb:"r"});continue}
    const U=subj.toUpperCase();
    if((U==="REPORT"||U==="CHECK_IN")&&!allDay){reps.push(t(d,r[cST]));continue}
    const code=rbDutyCode(subj);if(code)duties.push({date:d,code});
@@ -1827,7 +1828,7 @@ function mkImported(date,flt,dep,arr,t1,t2,basis,cat,extra){
   let out=null,inn=null;const ok=s=>/^\d{1,2}:\d{2}$/.test(s||"");
   if(ok(t1)){out=basis==="utc"?new Date(date+"T"+t1.padStart(5,"0")+":00Z"):zonedToUtc(date,t1,tzOf(dep));
    if(ok(t2)){inn=basis==="utc"?new Date(date+"T"+t2.padStart(5,"0")+":00Z"):zonedToUtc(date,t2,tzOf(arr));while(inn<=out)inn=new Date(inn.getTime()+864e5)}}
-  return Object.assign({date,flt:String(flt||"").toUpperCase().replace(/\s+/g,""),dep,arr,out,inn,cat:cat||"O",emp:/^EK|^UAE/.test(String(flt||"").toUpperCase())?"Emirates":"",ac:"",reg:"",src:"I",tb:"i"},extra||{});
+  return Object.assign({date,flt:String(flt||"").toUpperCase().replace(/\s+/g,""),dep,arr,out,inn,cat:cat||"O",emp:empOf(flt),ac:"",reg:"",src:"I",tb:"i"},extra||{});
 }
 function digits(s){return String(s||"").replace(/\D/g,"").replace(/^0+/,"")}
 function findMatch(r){
@@ -1893,7 +1894,7 @@ function parseIcs(txt){
   const dt=s=>{const m=s.match(/(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?(Z?)/);return m?new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])):null};
   for(const e of evs){const sum=get(e,"SUMMARY"),loc=get(e,"LOCATION");const m=sum.match(/\b([A-Z]{3})\s*[-–]\s*([A-Z]{3})\b/);if(!m)continue;
    const fl=(loc.match(/\b([A-Z0-9]{2}\d{1,4}[A-Z]?)\b/)||[])[1]||"";const s=dt(get(e,"DTSTART")),en=dt(get(e,"DTEND"));if(!s)continue;
-   out.push({date:s.toISOString().slice(0,10),flt:fl,dep:m[1],arr:m[2],out:s,inn:en,cat:/deadhead|\bDH\b|\(P\)/i.test(e)?"D":"O",emp:/^EK/.test(fl)?"Emirates":"",ac:"",reg:"",src:"I",tb:"i"})}
+   out.push({date:s.toISOString().slice(0,10),flt:fl,dep:m[1],arr:m[2],out:s,inn:en,cat:/deadhead|\bDH\b|\(P\)/i.test(e)?"D":"O",emp:empOf(fl),ac:"",reg:"",src:"I",tb:"i"})}
   return out;
 }
 /* PDF */
@@ -2039,14 +2040,16 @@ function exportCsv(){
 // sideways the whole app is turned back by 90 degrees and stays upright on the phone.
 /* ---------- crew tools: shared ---------- */
 const CREWBASE={Emirates:"DXB",Ryanair:"DUB",euroAtlantic:"LIS"};
-function baseOf(f){return CREWBASE[f.emp]||CREWBASE[f.al]||"DXB"}
+// the employer a flight number belongs to: EK or UAE is Emirates, YU or MMZ is euroAtlantic
+function empOf(flt){const u=String(flt||"").toUpperCase().replace(/\s/g,"");return/^(EK|UAE)\d/.test(u)?"Emirates":/^(YU|MMZ)\d/.test(u)?"euroAtlantic":""}
+function baseOf(f){const P=Prof.cfg();if(f.emp&&f.emp===P.al)return P.base;return CREWBASE[f.emp]||CREWBASE[f.al]||(Prof.easa(f)?P.base:"DXB")}
 // fetch with a time limit: Wi-Fi without internet would otherwise leave requests hanging
 function fetchT(u,opt,ms){const c=typeof AbortController!=="undefined"?new AbortController():null,t=c&&setTimeout(()=>c.abort(),ms||12000);
  return fetch(u,Object.assign({},opt||{},c?{signal:c.signal}:{})).finally(()=>t&&clearTimeout(t))}
 function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function agoText(ms){const m=Math.max(0,(Date.now()-ms)/6e4);if(m<1.5)return"just now";if(m<60)return Math.round(m)+" min ago";const h=m/60;if(h<36)return Math.round(h)+" h ago";const d=h/24;if(d<60)return Math.round(d)+" days ago";return Math.round(d/30.4)+" months ago"}
-function durText(h){if(h==null||isNaN(h))return"–";const m=Math.round(h*60);if(m<60)return m+" min";const d=Math.floor(m/1440);if(d>=2)return d+" days "+Math.round((m-d*1440)/60)+" h";return Math.floor(m/60)+" h"+(m%60?" "+(m%60)+" min":"")}
+function durText(h){if(h==null||isNaN(h))return"–";const m=Math.round(h*60);if(m<60)return m+" min";const hh=Math.round(m/60),d=Math.floor(hh/24);if(m>=2880)return d+" days"+(hh%24?" "+hh%24+" h":"");return Math.floor(m/60)+" h"+(m%60?" "+(m%60)+" min":"")}
 function etaText(days){if(days<1)return"less than a day";if(days<14)return Math.round(days)+" days";if(days<60)return Math.round(days/7)+" weeks";if(days<730)return Math.round(days/30.4)+" months";return nf1.format(days/365.25)+" years"}
 const LTZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"}catch(e){return"UTC"}})();
 function dateLong(d,tz){return dtf(tz||"UTC",{day:"numeric",month:"short",year:"numeric"}).format(d)}
@@ -2338,26 +2341,103 @@ const Year={
     saveFile(name,blob,"image/png")}})}
 };
 
-/* ---------- duty and rest ---------- */
+/* ---------- duty and rest: EASA flight time limitations ---------- */
+// Regulation (EU) 965/2012 Subpart FTL with CS FTL.1, the standard numbers. An operator's approved scheme
+// (euroAtlantic's Operations Manual Part A, chapter 7) can differ and always wins, so every number can be changed in Settings.
+const Prof={
+ cfg(){return Object.assign({al:"euroAtlantic",base:"LIS",from:""},store.prof||{})},
+ // the day the new airline starts, reached?
+ on(day){const P=this.cfg();return!!P.from&&(day||ymdIn(new Date(),"UTC"))>=P.from},
+ easa(f){const P=this.cfg();if(f.emp==="Emirates"||f.al==="Emirates")return false;return f.emp===P.al||f.emp==="euroAtlantic"||/^(YU|MMZ)\s?\d/i.test(f.flt||"")||(!!P.from&&(f.date||"")>=P.from)},
+ emp(){return this.on()?this.cfg().al:"Emirates"}
+};
 const Duty={
- cfg(){return Object.assign({b28:100,b365:1000,d7:60,d28:190,rest:12,restDuty:true,post:30,pre:75},store.ftl||{})},
+ EASA:{b28:100,byr:900,b12:1000,d7:60,d14:110,d28:190,home:12,away:10,pre:75,post:30,cab:0,dis:"most"},
+ cfg(){const o=store.ftl||{},C=Object.assign({},this.EASA,store.easa||{});if(!store.easa||store.easa.pre==null)C.pre=o.pre??C.pre;if(!store.easa||store.easa.post==null)C.post=o.post??C.post;return C},
+ // local minutes after midnight, and the start of the local day, in a time zone
+ lm(t,tz){return((Math.floor(t/6e4)+tzOffsetMin(t,tz))%1440+1440)%1440},
+ day0(t,tz){return t-this.lm(t,tz)*6e4-(t%6e4)},
+ // local nights inside [a,b]: 8 hours falling between 22:00 and 08:00 (ORO.FTL.105(16))
+ nights(a,b,tz){let n=0;for(let d=this.day0(a,tz)-864e5;d<b;d+=864e5){const s=d+22*36e5,e=d+32*36e5;if(Math.min(b,e)-Math.max(a,s)>=8*36e5-6e4)n++}return n},
+ // whole local days (00:00 to 24:00) inside [a,b]
+ days(a,b,tz){let n=0;for(let d=this.day0(a,tz);d<b;d+=864e5)if(d>=a&&d+864e5<=b)n++;return n},
+ // Table 2, ORO.FTL.205(b)(1): basic maximum FDP for acclimatised crew, by reference report time and sectors
+ t2(m,n){const B=m>=360&&m<810?13:m>=810&&m<1020?12.75-Math.floor((m-810)/30)*.25:m>=300&&m<360?12+Math.floor((m-300)/15)*.25:11;return Math.max(9,B-.5*Math.max(0,n-2))},
+ // Table 3, ORO.FTL.205(b)(2): unknown state of acclimatisation
+ t3(n){return Math.max(9,11-.5*Math.max(0,n-2))},
+ // CS FTL.1.205(b): maximum FDP with a planned extension; null where it isn't allowed
+ EXT:[[375,390,[13.25,12.75,12.25,11.75]],[390,405,[13.5,13,12.5,12]],[405,420,[13.75,13.25,12.75,12.25]],[420,810,[14,13.5,13,12.5]],[810,840,[13.75,13.25,12.75]],[840,870,[13.5,13,12.5]],[870,900,[13.25,12.75,12.25]],[900,930,[13,12.5,12]],[930,960,[12.75]],[960,990,[12.5]],[990,1020,[12.25]],[1020,1050,[12]],[1050,1080,[11.75]],[1080,1110,[11.5]],[1110,1140,[11.25]]],
+ ext(m,n){const r=this.EXT.find(x=>m>=x[0]&&m<x[1]);return r?r[2][Math.max(0,n-2)]??null:null},
+ // CS FTL.1.205(c)(3): minimum in-flight rest for each cabin crew member, by FDP and rest facility class 1, 2, 3
+ CIFR:[[14.5,[1.5,1.5,1.5]],[15,[1.75,2,2.333]],[15.5,[2,2.333,2.667]],[16,[2.25,2.667,3]],[16.5,[2.583,3,null]],[17,[3,3.417,null]],[17.5,[3.417,null,null]],[18,[3.833,null,null]]],
+ cifr(h){const r=this.CIFR.find(x=>h<=x[0]+1/120);return r?r[1]:null},
+ // Table 1, ORO.FTL.105(1): B acclimatised to where the trip started, D to where the next duty starts, X unknown
+ t1(diff,el){const c=el<48?0:el<72?1:el<96?2:el<120?3:4;const R=diff<4?"BDDDD":diff<=6?"BXDDD":diff<=9?"BXXDD":"BXXXD";return R[c]},
+ // CS FTL.1.235(b)(3)(i): local nights at home base after a rotation 4 hours or more away
+ tzNights(diff,el){const c=el<48?0:el<72?1:el<96?2:3;return(diff<=6?[2,2,3,3]:diff<=9?[2,3,3,4]:[2,3,4,5])[c]},
+ dis(p,C){const tz=p.refTz,s=this.lm(p.start,tz),e=this.lm(p.end,tz),T=C.dis;
+  const early=s>=300&&s<(T==="early"?360:420),late=T==="late"?e<120:(e>=1380||e<120);
+  let night=false;for(let d=this.day0(p.start,tz)-864e5;d<p.end;d+=864e5){if(Math.min(p.end,d+5*36e5)>Math.max(p.start,d+2*36e5)){night=true;break}}
+  return{early,late,night,any:early||late||night}},
  // duty periods: sectors that share a report time, or follow each other within 5 hours, form one duty
- periods(){const C=this.cfg(),key=JSON.stringify(C);if(this._fl===FL&&this._k===key)return this._p;
+ periods(){const C=this.cfg(),key=JSON.stringify([C,Prof.cfg(),(store.duties||[]).length]);if(this._fl===FL&&this._k===key)return this._p;
   const fl=FL.filter(f=>(f.cat==="O"||f.cat==="D")&&f.out&&f.inn&&f.inn>f.out).sort((a,b)=>a.t-b.t),P=[];
   for(const f of fl){const last=P[P.length-1];
    const same=last&&((f.rep&&last.repKnown&&last.rep===+f.rep)||(!f.rep&&last.fl[last.fl.length-1].arr===f.dep&&+f.out-last.lastIn<5*36e5));
    if(same){last.fl.push(f);last.lastIn=+f.inn}
    else P.push({rep:f.rep?+f.rep:+f.out-C.pre*6e4,repKnown:!!f.rep,repAt:f.rep?(f.repAt||f.dep):f.dep,fl:[f],lastIn:+f.inn})}
-  P.forEach((p,i)=>{p.start=p.rep;p.end=p.lastIn+C.post*6e4;p.h=(p.end-p.start)/36e5;p.bh=p.fl.filter(f=>f.cat==="O").reduce((s,f)=>s+(f.bh||0),0);
-   p.rest=i?(p.start-P[i-1].end)/36e5:null;p.minRest=i?Math.max(C.rest,C.restDuty?P[i-1].h:0):null;p.short=p.repKnown&&p.rest!=null&&p.rest<p.minRest-1/60});
+  // acclimatisation walk
+  let acc=null,t0=0,trip=null;
+  P.forEach((p,i)=>{const pv=i?P[i-1]:null,f0=p.fl[0],ops=p.fl.filter(f=>f.cat==="O");
+   p.start=p.rep;p.end=p.lastIn+C.post*6e4;p.h=(p.end-p.start)/36e5;p.bh=ops.reduce((s,f)=>s+(f.bh||0),0);
+   p.easa=p.fl.some(f=>Prof.easa(f));p.base=baseOf(f0);p.n=ops.length;p.fdp=ops.length?(+ops[ops.length-1].inn-p.start)/36e5:null;p.why=[];
+   const H=tzOf(p.base),L=tzOf(p.repAt),off=tz=>tzOffsetMin(p.start,tz)/60;
+   p.rest=pv?(p.start-pv.end)/36e5:null;
+   const atHome=f0.dep===p.base,restHome=pv&&pv.fl[pv.fl.length-1].arr===pv.base;
+   // a rotation: from leaving home base until back there for rest
+   if(atHome&&trip&&pv){const need=trip.diff>=4?this.tzNights(trip.diff,(pv.lastIn-trip.t0)/36e5):0,got=this.nights(pv.end,p.start,H);
+    if(need&&p.easa){p.tzNeed=need;p.tzGot=got;if(got<need)p.why.push(`${need} local nights at home after a trip ${Math.round(trip.diff)} hours away; this rest has ${got}`)}
+    if(got>=need||p.rest>=48){acc=H;t0=p.start}trip=null}
+   if(!acc){acc=H;t0=p.start}
+   const diff=Math.abs(off(acc)-off(L)),el=(p.start-t0)/36e5;
+   if(diff<=2){p.acc="B";p.refTz=L;if(diff<1)t0=p.start}
+   else{const s=this.t1(diff,el);p.acc=s;if(s==="D"){acc=L;t0=p.start;p.refTz=L}else p.refTz=acc}
+   if(atHome&&!trip)trip={t0:p.start,diff:0};
+   if(trip)for(const f of p.fl)trip.diff=Math.max(trip.diff,Math.abs(tzOffsetMin(+f.inn,tzOf(f.arr))-tzOffsetMin(+f.inn,H))/60);
+   // minimum rest before this duty
+   if(pv){if(p.easa){let m=Math.max(pv.h,restHome?C.home:C.away);const far=pv.fl.some(f=>Math.abs(tzOffsetMin(+f.inn,tzOf(f.arr))-tzOffsetMin(+f.inn,tzOf(pv.repAt)))>=240);
+     if(!restHome&&(far||pv.ifr))m=Math.max(pv.h,14);p.minRest=m}
+    else p.minRest=Math.max(12,pv.h)}else p.minRest=null;
+   p.short=p.repKnown&&p.rest!=null&&p.rest<p.minRest-1/60;
+   if(p.short&&p.easa)p.why.unshift(`Rest ${durText(p.rest)}, minimum ${durText(p.minRest)}`);
+   if(p.easa){p.d=this.dis(p,C);
+    // late finish or night duty, then an early start at home base: the rest needs a local night
+    if(pv&&pv.d&&(pv.d.late||pv.d.night)&&p.d.early&&atHome&&restHome&&this.nights(pv.end,p.start,H)<1)p.why.push("Early start after a late finish or night duty: the rest needs a local night");
+    if(p.n){const cab=Math.min(60,Math.max(0,C.cab||0)),m=this.lm(p.start+(C.cab||0)*6e4,p.refTz);
+     p.max=(p.acc==="X"?this.t3(p.n):this.t2(m,p.n))+cab/60;const e=p.acc==="X"?null:this.ext(m,p.n);p.maxExt=e==null?null:e+cab/60;
+     p.v=p.fdp<=p.max+1/120?"ok":p.maxExt&&p.fdp<=p.maxExt+1/120?"ext":p.n<=3&&p.fdp<=18+1/120?"ifr":"over";p.ifr=p.v==="ifr"}}});
+  this.recovery(P,C);
   this._fl=FL;this._k=key;this._p=P;return P},
+ // ORO.FTL.235(d): 36 hours including 2 local nights, no more than 168 hours apart; 60 hours after 4 or more disruptive duties
+ recovery(P,C){const busy=P.map(p=>({s:p.start,e:p.end,tz:tzOf(p.fl[p.fl.length-1].arr),sTz:tzOf(p.repAt),sAp:p.repAt,p}));
+  for(const d of allDuties()){const k=codeInfo(d.code).kind;if(k!=="sby"&&k!=="training"&&k!=="ground")continue;const tz=tzOf(Cal.home()),t=Date.parse(d.date+"T12:00:00Z");if(isNaN(t))continue;const d0=this.day0(t,tz);busy.push({s:d0+6*36e5,e:d0+22*36e5,tz,sTz:tz})}
+  busy.sort((a,b)=>a.s-b.s);const R=[];let lastEnd=null,dis=0,need60=false;
+  for(let i=1;i<busy.length;i++){const a=busy[i-1],b=busy[i];if(b.s-a.e<36*36e5)continue;
+   if(this.nights(a.e,b.s,a.tz)>=2)R.push({s:a.e,e:b.s,tz:a.tz,eTz:b.sTz,eAp:b.sAp,h:(b.s-a.e)/36e5,days:this.days(a.e,b.s,a.tz)})}
+  this.rec=R;let k=0,f168=false;
+  for(const p of P){while(k<R.length&&R[k].e<=p.start){const r=R[k];if(need60&&r.h<60-1/60)r.short60=true;need60=false;dis=0;lastEnd=r.e;f168=false;k++}
+   if(p.d&&p.d.any){dis++;if(dis>=4)need60=true}p.dis=dis;
+   if(p.easa&&lastEnd!=null&&p.end-lastEnd>168*36e5&&!f168){f168=true;p.why.push("More than 168 hours since the last 36-hour recovery rest")}
+   const r=R.find(x=>x.e===p.start);if(r&&r.short60&&p.easa)p.why.push("After 4 or more early starts, late finishes or night duties, this recovery rest should be 60 hours")}},
  of(f){return this.periods().find(p=>p.fl.includes(f))||null},
- // hours inside the window (t-days, t], counting only the part of each duty or flight that falls inside
- sums(t){const P=this.periods(),ov=(a,b,lo,hi)=>Math.max(0,Math.min(b,hi)-Math.max(a,lo))/36e5,w=d=>t-d*864e5;let b28=0,b365=0,d7=0,d28=0;
-  for(const p of P){if(p.start>t||p.end<w(365))continue;d7+=ov(p.start,p.end,w(7),t);d28+=ov(p.start,p.end,w(28),t);
-   for(const f of p.fl)if(f.cat==="O"){b28+=ov(+f.out,+f.inn,w(28),t);b365+=ov(+f.out,+f.inn,w(365),t)}}
-  return{b28,b365,d7,d28}},
- limits(){const C=this.cfg();return[["b28","Block hours, 28 days",C.b28],["b365","Block hours, 12 months",C.b365],["d7","Duty hours, 7 days",C.d7],["d28","Duty hours, 28 days",C.d28]].filter(x=>x[2]>0)},
+ // hours inside each window ending at t, counting only the part of each duty or flight that falls inside
+ sums(t){const P=this.periods(),tz=tzOf(Cal.home()),ov=(a,b,lo,hi)=>Math.max(0,Math.min(b,hi)-Math.max(a,lo))/36e5,w=d=>t-d*864e5;
+  const ld=ymdIn(new Date(t),tz),y=+ld.slice(0,4),mo=+ld.slice(5,7),at=(Y,M)=>{const u=Date.UTC(Y,M-1,1);return u-tzOffsetMin(u,tz)*6e4};
+  const yr0=at(y,1),m12=at(mo>=12?y:y-1,mo>=12?1:mo+1);let b28=0,byr=0,b12=0,d7=0,d14=0,d28=0;
+  for(const p of P){if(p.start>t||p.end<Math.min(w(28),m12))continue;d7+=ov(p.start,p.end,w(7),t);d14+=ov(p.start,p.end,w(14),t);d28+=ov(p.start,p.end,w(28),t);
+   for(const f of p.fl)if(f.cat==="O"){b28+=ov(+f.out,+f.inn,w(28),t);byr+=ov(+f.out,+f.inn,yr0,t);b12+=ov(+f.out,+f.inn,m12,t)}}
+  return{b28,byr,b12,d7,d14,d28}},
+ limits(){const C=this.cfg();return[["b28","Block hours, 28 days",C.b28],["byr","Block hours, this year",C.byr],["b12","Block hours, 12 months",C.b12],["d7","Duty hours, 7 days",C.d7],["d14","Duty hours, 14 days",C.d14],["d28","Duty hours, 28 days",C.d28]].filter(x=>x[2]>0)},
  // the highest each total reaches with the roster you have, checked at the end of every coming duty
  ahead(){const now=Date.now(),P=this.periods().filter(p=>p.end>now&&p.start<now+60*864e5),pk={};
   for(const p of P){const s=this.sums(p.end);for(const[k,,lim]of this.limits()){const r=s[k]/lim;if(!pk[k]||r>pk[k].r)pk[k]={r,v:s[k],t:p.end}}}
@@ -2367,14 +2447,31 @@ const Duty={
   return this.limits().map(([k,l,lim])=>{const r=s[k]/lim,a=pk[k];return`<div class="meter"><div class="top"><span>${esc(l)}</span><b>${HM(s[k])} <span class="small" style="font-family:var(--sans);font-weight:500">of ${nf0.format(lim)}</span></b></div><div class="tr"><i style="width:${Math.min(100,r*100).toFixed(1)}%;background:${this.col(r)}"></i></div>${a&&a.v>s[k]+.01?`<div class="small" style="margin-top:4px;color:${a.r>=.85?this.col(a.r):"var(--muted)"}">With your roster: up to ${HM(a.v)} on ${esc(dateLong(new Date(a.t),LTZ))}${a.r>=1?", over the limit":a.r>=.85?", close to the limit":""}</div>`:""}</div>`}).join("")},
  restLine(){const now=Date.now(),P=this.periods(),nx=P.find(p=>p.start>now),cur=P.find(p=>p.start<=now&&p.end>=now);
   if(cur)return`<p style="margin:10px 0 0">On duty now, until about ${esc(hm(new Date(cur.end),tzOf(cur.fl[cur.fl.length-1].arr)))} local time.</p>`;
-  if(nx&&nx.rest!=null)return`<p style="margin:10px 0 0;${nx.short?"color:var(--x)":""}">Rest before your next report: <b>${esc(durText(nx.rest))}</b>${nx.minRest?` <span class="small" style="white-space:nowrap">(minimum ${esc(durText(nx.minRest))})</span>`:""}</p>`;
+  if(nx&&nx.rest!=null&&(nx.rest<48||nx.short))return`<p style="margin:10px 0 0;${nx.short?"color:var(--x)":""}">Rest before your next report: <b>${esc(durText(nx.rest))}</b>${nx.minRest?` <span class="small" style="white-space:nowrap">(minimum ${esc(durText(nx.minRest))})</span>`:""}</p>`;
   return""},
- section(scope){if(scope!=="all"||!this.periods().length)return"";const now=Date.now(),warn=this.periods().filter(p=>p.short&&p.start>now-90*864e5&&p.start<now+60*864e5);
-  return`<h2>Duty and rest</h2><div class="panel">${this.meters()}${this.restLine()}
-   ${warn.length?`<div class="d-note" style="margin-top:12px;color:var(--x)">${warn.length===1?"One rest period is":warn.length+" rest periods are"} shorter than the minimum: ${warn.slice(0,4).map(p=>esc(p.fl[0].flt+" on "+dateLong(new Date(p.start),tzOf(p.fl[0].dep))+" ("+durText(p.rest)+")")).join(", ")}.</div>`:""}
-   <p class="note">Duty runs from report time to ${this.cfg().post} minutes after the last landing. Limits are set in Settings; check them against your airline's scheme.</p></div>`},
+ // the recovery rest you last had, and by when the next is due
+ recLine(){const P=this.periods();if(!P.some(p=>p.easa))return"";const now=Date.now(),R=(this.rec||[]).filter(r=>r.s<=now),last=R[R.length-1],nx=(this.rec||[]).find(r=>r.s>now),cur=P.filter(p=>p.start<=now).pop();
+  const tz=tzOf(Cal.home()),out=[];
+  if(last&&last.e>now)out.push(`Off for a recovery rest now, until your report on ${esc(dayStr(new Date(last.e),last.eTz))} at ${esc(hm(new Date(last.e),last.eTz))}${last.eTz!==tz&&last.eAp?", "+esc(shortCity(last.eAp))+" time":""}.`);
+  else if(last){const due=last.e+168*36e5;out.push(`Last 36-hour recovery rest ended ${esc(dayStr(new Date(last.e),tz))}. The next must start by <b>${esc(dayStr(new Date(due),tz))} ${esc(hm(new Date(due),tz))}</b>${nx?(nx.s<=due?`; your roster has one from ${esc(dayStr(new Date(nx.s),tz))}`:`; <span style="color:var(--x)">your roster's next one starts later, ${esc(dayStr(new Date(nx.s),tz))}</span>`):""}.`)}
+  if(cur&&cur.dis)out.push(`${cur.dis} early start${cur.dis>1?"s, late finishes or night duties":", late finish or night duty"} since then${cur.dis>=4?": the next recovery rest must be 60 hours":""}.`);
+  const mk=ymdIn(new Date(now),tz).slice(0,7),long=(this.rec||[]).filter(r=>r.days>=2&&ymdIn(new Date(r.s),tz).slice(0,7)===mk).length;
+  out.push(`Recovery rests with 2 whole local days this month: ${long} of 2.`);
+  return`<p style="margin:10px 0 0">${out.join(" ")}</p>`},
+ section(scope){if(scope!=="all"||!this.periods().length)return"";const now=Date.now(),win=p=>p.start>now-90*864e5&&p.start<now+60*864e5;
+  const warn=this.periods().filter(p=>win(p)&&(p.easa?p.why.length||p.v==="over":p.short));
+  return`<h2>Duty and rest</h2><div class="panel">${this.meters()}${this.restLine()}${this.recLine()}
+   ${warn.length?`<div class="d-note" style="margin-top:12px;color:var(--x)">${warn.length===1?"One duty needs":warn.length+" duties need"} a look: ${warn.slice(0,4).map(p=>esc(p.fl[0].flt+" on "+dateLong(new Date(p.start),tzOf(p.fl[0].dep))+" ("+(p.easa?(p.why[0]||this.vText(p)):durText(p.rest)+" rest")+")")).join(", ")}.</div>`:""}
+   <p class="note">Duty runs from report time to ${this.cfg().post} minutes after the last landing. Checked against EASA's standard limits${Prof.cfg().from?` from your first day at ${esc(Prof.cfg().al)}`:""}; your airline's Operations Manual can differ and always wins. Limits are set in Settings.</p></div>`},
+ accText(p){return p.acc==="X"?"unknown acclimatisation":p.acc==="D"?"acclimatised to "+shortCity(p.fl[0].dep):"acclimatised"},
+ vText(p){const cr=this.cifr(p.fdp);return p.v==="ok"?"Within the basic maximum":p.v==="ext"?"Needs a planned extension":p.v==="ifr"?`Needs in-flight rest${cr?`: at least ${cr[0]===cr[1]?HM(cr[0])+" each, in a bunk or a reclining seat":HM(cr[0])+" each in a bunk"+(cr[1]?", "+HM(cr[1])+" in a reclining seat":"")}`:""}`:"Over the maximum, even with in-flight rest"},
  rows(f){const p=this.of(f);if(!p)return"";const tzR=tzOf(p.repAt);
-  return`<div><span>Duty, local${p.repKnown?"":", estimated"}</span><b>${esc(hm(new Date(p.start),tzR))}–${esc(hm(new Date(p.end),tzOf(p.fl[p.fl.length-1].arr)))}, ${HM(p.h)}</b></div><div><span>Rest before</span><b style="${p.short?"color:var(--x)":""}">${p.rest!=null&&p.rest<24*30?esc(durText(p.rest)):"–"}</b></div>`}
+  return`<div><span>Duty, local${p.repKnown?"":", estimated"}</span><b>${esc(hm(new Date(p.start),tzR))}–${esc(hm(new Date(p.end),tzOf(p.fl[p.fl.length-1].arr)))}, ${HM(p.h)}</b></div><div><span>Rest before</span><b style="${p.short?"color:var(--x)":""}">${p.rest!=null&&p.rest<24*30?esc(durText(p.rest)):"–"}</b></div>${p.easa&&p.max?`<div><span>Flight duty period</span><b>${HM(p.fdp)}</b></div><div><span>Maximum, ${esc(this.accText(p))}</span><b style="${p.v==="ok"?"":"color:var(--dh)"}">${HM(p.max)}</b></div>`:""}`},
+ // cells and a line for the trip brief
+ brief(p,C){if(!p||!p.easa||!p.max)return"";const last=p.fl.filter(f=>f.cat==="O").pop(),tzB=tzOf(last.arr),by=new Date(p.start+p.max*36e5);
+  return C("Flight duty period",`<span style="${p.v==="ok"?"":"color:var(--dh)"}">${HM(p.fdp)}</span>`,esc("maximum "+HM(p.max)+", "+this.accText(p)+", "+p.n+" sector"+(p.n>1?"s":"")))+C("On blocks by",esc(hm(by,tzB)),esc("for the maximum, "+shortCity(last.arr)+" time"))},
+ briefLine(p){if(!p||!p.easa)return"";const L=[];if(p.max&&p.v!=="ok")L.push(this.vText(p)+(p.v==="ext"&&p.maxExt?` (up to ${HM(p.maxExt)})`:"")+".");for(const w of p.why)L.push(w+".");if(p.d&&p.d.any)L.push(["early start","late finish","night duty"].filter((x,i)=>[p.d.early,p.d.late,p.d.night][i]).join(" and ").replace(/^./,c=>c.toUpperCase())+": counts towards the 60-hour recovery rest rule.");
+  return L.length?`<p class="small" style="margin:10px 0 0;${p.why.length||p.v==="over"?"color:var(--x)":""}">${L.map(esc).join(" ")}</p>`:""}
 };
 
 /* ---------- weather and money for the trip brief ---------- */
@@ -2429,7 +2526,7 @@ const Trip={
   const off=t=>tzOffsetMin(t,tzB)-tzOffsetMin(t,tzA),d=off(f.inn?+f.inn:now),dh=Math.abs(d)/60;
   const diff=d===0?`Same time as ${esc(shortCity(f.dep))}`:`${dh%1?nf1.format(dh):dh} h ${d>0?"ahead of":"behind"} ${esc(shortCity(f.dep))}`;
   const until=t=>{const m=(t-now)/6e4;return m<=0?"":m<90?"in "+Math.round(m)+" min":m<48*60?"in "+durText(m/60):"in "+Math.round(m/1440)+" days"};
-  const A=ap(f.arr),cc=A&&A[1],cur=cc&&CURR[cc],homeCur="AED";
+  const A=ap(f.arr),cc=A&&A[1],cur=cc&&CURR[cc],homeCur=(()=>{const h=ap(baseOf(f));return(h&&CURR[h[1]])||"AED"})();
   const C=(k,v,sub)=>this.cell(k,v,sub);
   Sheet.open(`<div class="d-route"><span class="num">${esc(f.dep)}</span><div class="mid">${esc(f.flt)}<br>${f.bh!=null?HM(f.bh)+" block":""}</div><span class="num">${esc(f.arr)}</span></div>
    <div class="d-city"><span>${esc(city(f.dep))}</span><span>${esc(city(f.arr))}</span></div>
@@ -2439,7 +2536,8 @@ const Trip={
      const dT=moved(x&&x.dep,+f.out)?new Date(x.dep):f.out,aT=moved(x&&x.arr,+f.inn)?new Date(x.arr):f.inn;
      return C(x&&x.flew?"Took off":"Departs",f.out?esc(hm(dT,tzA)):"–",f.out?esc(dayStr(dT,tzA))+(dT!==f.out?", "+was(+dT,+f.out,tzA):""):"")+C("Lands",f.inn?esc(hm(aT,tzB)):"–",f.inn?esc(dayStr(aT,tzB))+(aT!==f.inn?", "+was(+aT,+f.inn,tzB):""):"")})()}
     ${p?C("Duty",HM(p.h),"")+C("Rest before",p.rest!=null&&p.rest<24*30?`<span style="${p.short?"color:var(--x)":""}">${esc(durText(p.rest))}</span>`:"–",""):""}
-   </div><p class="small" style="margin:10px 0 0">Times are local at each airport.</p></div>
+    ${f.cat==="O"?Duty.brief(p,C):""}
+   </div>${Duty.briefLine(p)}<p class="small" style="margin:10px 0 0">Times are local at each airport.</p></div>
    ${Pax.box(f)}
    <div class="tb-box"><h3>${esc(shortCity(f.arr))}</h3><div class="tb-grid">
     ${C("Local time now",esc(hm(new Date(now),tzB)),diff)}
@@ -2624,12 +2722,41 @@ const Tools={
  row(obj,k,label,sub,val){return`<div class="it"><span class="lab">${esc(label)}${sub?`<small>${esc(sub)}</small>`:""}</span><input class="numin" type="number" inputmode="decimal" min="0" step="any" data-cfg="${obj}.${k}" value="${val||val===0?esc(val):""}" placeholder="0" aria-label="${esc(label+(sub?" "+sub:""))}"></div>`},
  num(obj,k,label,val,full){return`<label${full?' class="full"':""}>${esc(label)}<input type="number" inputmode="decimal" min="0" step="any" data-cfg="${obj}.${k}" value="${val||val===0?esc(val):""}" placeholder="0"></label>`},
  tog(obj,k,label,sub,val){return`<div class="it"><span class="lab">${esc(label)}${sub?`<small>${esc(sub)}</small>`:""}</span><label class="sw"><input type="checkbox" data-cfgb="${obj}.${k}" ${val?"checked":""} aria-label="${esc(label)}"><span></span></label></div>`},
- settings(){const D=Duty.cfg();
-  return`<h2>Duty and rest limits</h2>
-  <div class="set">${this.row("ftl","b28","Block hours","In 28 days",D.b28)}${this.row("ftl","b365","Block hours","In 12 months",D.b365)}${this.row("ftl","d7","Duty hours","In 7 days",D.d7)}${this.row("ftl","d28","Duty hours","In 28 days",D.d28)}</div>
-  <div class="set" style="margin-top:10px">${this.row("ftl","rest","Minimum rest","Hours",D.rest)}${this.tog("ftl","restDuty","Rest at least as long as the duty before it","Otherwise only the minimum counts",D.restDuty)}</div>
-  <div class="set" style="margin-top:10px">${this.row("ftl","pre","Report before departure","Minutes, when the roster has no report time",D.pre)}${this.row("ftl","post","Duty after landing","Minutes",D.post)}</div>
-  <p class="note">Used in Stats, flight details and the trip brief. Set a limit to 0 to hide it. Check the numbers against your airline's scheme.</p>
+ settings(){const D=Duty.cfg(),P=Prof.cfg(),R=(k,l,sub)=>this.row("easa",k,l,sub,D[k]);
+  const T2=[["06:00–13:29",13],["13:30–13:59",12.75],["14:00–14:29",12.5],["14:30–14:59",12.25],["15:00–15:29",12],["15:30–15:59",11.75],["16:00–16:29",11.5],["16:30–16:59",11.25],["17:00–04:59",11],["05:00–05:14",12],["05:15–05:29",12.25],["05:30–05:44",12.5],["05:45–05:59",12.75]];
+  const th=c=>`<th>${c}</th>`,td=c=>`<td>${c}</td>`;
+  return`<h2>Your airline</h2>
+  <div class="set">
+   <div class="it"><span class="lab">Airline<small>Flight numbers starting YU or MMZ count as euroAtlantic, EK as Emirates</small></span><input class="numin txtin" data-prof="al" value="${esc(P.al)}" aria-label="Airline" autocomplete="off"></div>
+   <div class="it"><span class="lab">Home base<small>Airport code</small></span><input class="numin" data-prof="base" value="${esc(P.base)}" maxlength="3" autocapitalize="characters" autocomplete="off" aria-label="Home base"></div>
+   <div class="it"><span class="lab">First day<small>${P.from?(Prof.on()?"Home, the world clock and new flights use "+esc(P.al)+" and "+esc(P.base)+" now":"Until then Contrail stays with Emirates and Dubai"):"Leave empty until you know it"}</small></span><input class="numin datein" type="date" data-prof="from" value="${esc(P.from)}" aria-label="First day"></div>
+  </div>
+  <p class="note">From your first day, flights without an airline count as ${esc(P.al)}, home base is ${esc(shortCity(P.base))}, and duties are checked against EASA rules. Your Emirates history stays as it is.</p>
+  <h2>Flight time limitations</h2>
+  <div class="set">${R("d7","Duty hours","In 7 days")}${R("d14","Duty hours","In 14 days")}${R("d28","Duty hours","In 28 days")}${R("b28","Block hours","In 28 days")}${R("byr","Block hours","In a calendar year")}${R("b12","Block hours","In 12 calendar months")}</div>
+  <div class="set" style="margin-top:10px">${R("home","Minimum rest at home base","Hours, or the duty before it if longer")}${R("away","Minimum rest away","Hours, or the duty before it if longer; 14 after a long trip")}</div>
+  <div class="set" style="margin-top:10px"><div class="it col"><span class="lab">Disruptive schedules<small>Early starts, late finishes and night duties. Portugal's choice isn't published; most restrictive is the safe default</small></span><div class="seg" id="dis-seg">${[["early","Early type"],["late","Late type"],["most","Most restrictive"]].map(([k,l])=>`<button data-v="${k}" class="${D.dis===k?"on":""}">${l}</button>`).join("")}</div></div>
+   ${R("cab","Cabin crew report before pilots","Minutes. Up to 60 extend the maximum duty")}</div>
+  <div class="set" style="margin-top:10px">${R("pre","Report before departure","Minutes, when the roster has no report time")}${R("post","Duty after landing","Minutes")}</div>
+  <p class="note">EASA's standard numbers (Subpart FTL and CS FTL.1), used in Stats, flight details and the trip brief. euroAtlantic's Operations Manual Part A, chapter 7, can differ and always wins: change any number here once you have it. Set a limit to 0 to hide it.</p>
+  <details class="fold" data-fold="easa"${Settings.open.easa?" open":""}><summary>EASA rules at a glance</summary>
+   <div class="panel rules">
+    <h3>Maximum flight duty period</h3>
+    <p>Acclimatised crew, by report time at the reference airport. From the 3rd sector, 30 minutes less for each, never below 9:00. For cabin crew it counts from the pilots' report; reporting up to an hour earlier adds that time.</p>
+    <table class="rtab"><tr>${th("Report")}${th("1–2")}${th("3")}${th("4")}${th("5")}</tr>${T2.map(([r,h])=>`<tr>${td(r)}${[0,1,2,3].map(i=>td(HM(Math.max(9,h-.5*i)))).join("")}</tr>`).join("")}</table>
+    <p>Unknown acclimatisation: 11:00 for 1–2 sectors, then 30 minutes less for each.</p>
+    <h3>Longer duties</h3>
+    <p>Planned extension: up to 1 hour, twice in 7 days, not for reports from 19:00 to 06:14, with 2 more hours of rest before and after (or 4 after). In-flight rest with an augmented flight crew: up to 16:00 to 18:00. Commander's discretion: up to 2 hours more, 3 with augmented crew.</p>
+    <table class="rtab"><tr>${th("Duty up to")}${th("Bunk")}${th("Seat 45°")}${th("Seat 40°")}</tr>${Duty.CIFR.map(([h,c])=>`<tr>${td(HM(h))}${c.map(x=>td(x?HM(x):"–")).join("")}</tr>`).join("")}</table>
+    <p class="small">Minimum in-flight rest for each cabin crew member.</p>
+    <h3>Rest</h3>
+    <p>At home base at least 12 hours, away at least 10 with an 8-hour sleep opportunity, or as long as the duty before if longer. Away after a trip 4 hours or more from your time zone, or after an augmented duty: 14 hours. Back home after such a trip: 2 to 5 local nights. A recovery rest of 36 hours with 2 local nights at least every 168 hours, twice a month with 2 whole local days, and 60 hours after 4 or more early starts, late finishes or night duties.</p>
+    <h3>Cumulative</h3>
+    <p>Duty 60 hours in 7 days, 110 in 14, 190 in 28. Block 100 hours in 28 days, 900 in a calendar year, 1,000 in 12 calendar months. Positioning and airport standby count as duty in full, home standby at 25%, reserve not at all.</p>
+    <h3>Disruptive and night</h3>
+    <p>Early start 05:00–06:59 (early type 05:00–05:59). Late finish 23:00–01:59 (late type 00:00–01:59). Night duty: any part of 02:00–04:59. After a late finish or night duty, an early start at home base needs a local night of rest in between.</p>
+    <p class="small">Local night: 8 hours between 22:00 and 08:00. Reference: Regulation (EU) 965/2012 Subpart FTL, CS FTL.1 Issue 1 Amendment 1. Records are kept 24 months, rosters published 14 days ahead.</p>
+   </div></details>
 `},
  inbound(){const I=Inbound.cfg();
   return`<div class="set" style="margin-top:10px">${this.tog("ib","auto","Check the inbound aircraft","From 12 hours before departure while the globe is open: every 2 hours at first, every 15 minutes near departure. Also brings terminal, gate and check-in",I.auto)}</div>
@@ -2637,7 +2764,10 @@ const Tools={
  bind(W){const obj=n=>store[n]=store[n]||{};
   W.querySelectorAll("details.fold").forEach(d=>d.ontoggle=()=>{Settings.open[d.dataset.fold]=d.open});
   W.querySelectorAll("[data-cfg]").forEach(i=>i.onchange=()=>{const[o,k]=i.dataset.cfg.split(".");const v=parseFloat(i.value);obj(o)[k]=isNaN(v)?0:v;save();Duty._k=null});
-  W.querySelectorAll("[data-cfgb]").forEach(i=>i.onchange=()=>{const[o,k]=i.dataset.cfgb.split(".");obj(o)[k]=i.checked;save();Duty._k=null})}
+  W.querySelectorAll("[data-cfgb]").forEach(i=>i.onchange=()=>{const[o,k]=i.dataset.cfgb.split(".");obj(o)[k]=i.checked;save();Duty._k=null});
+  W.querySelectorAll("[data-prof]").forEach(i=>i.onchange=()=>{const k=i.dataset.prof;let v=i.value.trim();if(k==="base"){v=v.toUpperCase();if(!/^[A-Z]{3}$/.test(v)){toast("Use a 3-letter airport code");i.value=Prof.cfg().base;return}}if(k==="al"&&!v){i.value=Prof.cfg().al;return}
+   obj("prof")[k]=v;save();Duty._k=null;refreshAll()});
+  const ds=W.querySelector("#dis-seg");if(ds)ds.querySelectorAll("button").forEach(b=>b.onclick=()=>{obj("easa").dis=b.dataset.v;save();Duty._k=null;ds.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))})}
 };
 document.getElementById("stats").addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
  if(a==="ms-all")Miles.all(b.dataset.scope);else if(a==="tail")Tails.open(b.dataset.reg);else if(a==="tails-all")Tails.all();
@@ -2673,7 +2803,7 @@ const FR24={
   B737:"Boeing 737-700",B738:"Boeing 737-800",B739:"Boeing 737-900",B37M:"Boeing 737 MAX 7",B38M:"Boeing 737 MAX 8",B39M:"Boeing 737 MAX 9",B3XM:"Boeing 737 MAX 10",
   E170:"Embraer 170",E175:"Embraer 175",E190:"Embraer 190",E195:"Embraer 195",E290:"Embraer E190-E2",E295:"Embraer E195-E2",AT72:"ATR 72",AT75:"ATR 72-500",AT76:"ATR 72-600",DH8D:"De Havilland Dash 8-400",CRJ9:"Bombardier CRJ900"},
  typeName(c){c=String(c||"").toUpperCase();return c?(this.TYPES[c]||c):""},
- AIR0:{UAE:"Emirates",FDB:"flydubai",QTR:"Qatar Airways",ETD:"Etihad Airways",ABY:"Air Arabia",SVA:"Saudia",GFA:"Gulf Air",OMA:"Oman Air",KAC:"Kuwait Airways",BAW:"British Airways",VIR:"Virgin Atlantic",EZY:"easyJet",RYR:"Ryanair",
+ AIR0:{UAE:"Emirates",MMZ:"euroAtlantic",FDB:"flydubai",QTR:"Qatar Airways",ETD:"Etihad Airways",ABY:"Air Arabia",SVA:"Saudia",GFA:"Gulf Air",OMA:"Oman Air",KAC:"Kuwait Airways",BAW:"British Airways",VIR:"Virgin Atlantic",EZY:"easyJet",RYR:"Ryanair",
   DLH:"Lufthansa",AFR:"Air France",KLM:"KLM",SWR:"Swiss",AUA:"Austrian",TAP:"TAP Air Portugal",IBE:"Iberia",AEA:"Air Europa",VLG:"Vueling",ITY:"ITA Airways",THY:"Turkish Airlines",PGT:"Pegasus",
   AAL:"American Airlines",DAL:"Delta Air Lines",UAL:"United Airlines",ACA:"Air Canada",QFA:"Qantas",SIA:"Singapore Airlines",CPA:"Cathay Pacific",ANA:"All Nippon Airways",JAL:"Japan Airlines",AIC:"Air India",WZZ:"Wizz Air",ASL:"Air Serbia",AFL:"Aeroflot",ETH:"Ethiopian Airlines",KQA:"Kenya Airways",SAA:"South African Airways",RAM:"Royal Air Maroc",MSR:"EgyptAir"},
  async airline(icao){icao=String(icao||"").toUpperCase();if(!icao)return"";if(this.AIR0[icao])return this.AIR0[icao];
