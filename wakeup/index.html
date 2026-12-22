@@ -84,7 +84,6 @@ details.card[open]>summary::after{transform:rotate(-135deg);margin-bottom:-2px}
 .dov{position:absolute;left:16px;right:16px;bottom:12px;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .dov b{display:block;font:700 34px/1 var(--round);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.dov b small{font-size:17px;font-weight:600;margin-left:4px;letter-spacing:0}
 .dov span{display:block;font-size:13px;color:var(--mute);margin-top:5px}.dov .r{text-align:right;font-variant-numeric:tabular-nums}
-.dcp{position:absolute;top:7px;right:9px;z-index:2;font-size:9px;color:var(--mute);opacity:.75}
 .dtxt{padding:14px 16px 0}.dtxt b{display:block;font:700 16px/1.3 var(--round)}.dtxt span{display:block;font-size:13px;color:var(--mute);margin-top:3px}.dtxt button{margin-top:12px;width:100%}
 .dgo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}
 .dgo button{background:var(--card2);color:var(--ink);padding:9px 4px;font:600 15px/1.25 var(--sans)}.dgo small{display:block;font-size:13px;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -121,6 +120,7 @@ html.emb #sc{padding:0}html.emb #sb{display:none}html.emb main{max-width:720px;p
   <p>Hotel pickup: under each flight, set the pickup time at the outstation. Wake-up is 1h20 before pickup, leave room 20 min before. If the pickup moves, tap Change pickup, then re-add the alarms.</p>
   <p>Widget: install the free Scriptable app, create a script named WakeUp and paste in the widget script (copy it below). Add a Scriptable widget and choose WakeUp. Tap Update widget after each roster or change.</p>
   <button class="sec2" id="cps">Copy widget script</button>
+  <p>Map: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">OpenStreetMap contributors</a>, © OpenMapTiles, OpenFreeMap. Routes and traffic: © TomTom.</p>
 </div></details>
 <div class="foot"><button class="ghost" id="wg">Update widget</button></div>
 <p class="hint">Data stays on this device.<br>v2.1</p>
@@ -403,7 +403,7 @@ const Drive={on:false,pos:null,r:null,at:0,busy:false,err:"",box:$("drive"),
   const go=(a,n,s)=>`<button data-go="${a}">${n}<small>${s}</small></button>`;
   this.box.hidden=false;
   const m=r?Math.max(1,Math.round(r.sec/60)):0,h=Math.floor(m/60),dm=Math.round(r?r.delay/60:0);
-  this.box.innerHTML=(r?`<div class="dmap" role="button" tabindex="0" aria-label="${m} minutes to Lisbon Airport Terminal 1. Update"><div id="dtl"></div><i class="dcp" style="font-style:normal">© OpenStreetMap · OpenMapTiles · TomTom</i>
+  this.box.innerHTML=(r?`<div class="dmap" role="button" tabindex="0" aria-label="${m} minutes to Lisbon Airport Terminal 1. Update"><div id="dtl"></div>
     <div class="dov"><div><b>${h?h+"<small>h</small> "+pad(m%60):m}<small>min</small></b><span>to Terminal 1 departures</span></div><div class="r"><span>arrive ${hm(Date.now()+r.sec*1000)}</span><span>${dm>0?"+"+dm+" min traffic":"no delays"}</span></div></div></div>`
    :`<div class="dtxt"><b>Terminal 1 departures</b><span>${this.err?esc(this.err):k?"":"Add your free TomTom key for the map and live traffic."}</span>${k?this.err?"<button data-re>Try again</button>":"":"<button data-key>Add key in Settings</button>"}</div>`)
    +(pend?`<div class="dby${pend.taxi<plan(pend.t).taxi?" late":""}">${pend.taxi<=Date.now()?"Leave now":"Taxi by "+hm(pend.taxi)} for your ${hm(pend.t)} report</div>`:"")

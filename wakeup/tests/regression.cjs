@@ -191,7 +191,7 @@ let base;
     calls.length = 0; await p.reload(); await p.waitForTimeout(900); return p };
   const txt = p => p.locator("#drive").innerText().then(t => t.replace(/\s+/g, " "));
   p = await drive("Europe/Lisbon", [38.7139, -9.1394], { rep: 300 }); let D = await txt(p);
-  ok(/^© OpenStreetMap · OpenMapTiles · TomTom 25min to Terminal 1 departures arrive \d\d:\d\d \+5 min traffic Taxi by \d\d:\d\d for your/.test(D), "25 min, arrival, traffic and taxi time: " + D);
+  ok(/^25min to Terminal 1 departures arrive \d\d:\d\d \+5 min traffic Taxi by \d\d:\d\d for your/.test(D), "25 min, arrival, traffic and taxi time: " + D);
   ok(/Bolt €9–14 Uber €10–15 Waze 8\.0 km/.test(D), "estimated prices in line with published 8 km fares: " + D);
   ok(await p.evaluate(() => { const t = Drive.r.by; return t.taxi === Math.floor((plan(t.t).arr - 1500e3) / 6e4) * 6e4 }) && await p.locator(".dby.late").count() === 1, "25 min ride: taxi 5 min earlier than usual, highlighted");
   ok(p.calls.some(u => /calculateRoute\/38\.71390,-9\.13940:38\.76837,-9\.1291\//.test(u)) && p.calls.some(u => /openfreemap/.test(u)) && !p.calls.some(u => /openfreemap/.test(u) && /38\.71|k{9}/.test(u)), "route asked from TomTom, map squares from OpenFreeMap without position or key");
