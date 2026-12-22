@@ -20,7 +20,7 @@ const flat = n => n.c ? n.c.map(flat).join(" ") : n.t !== undefined ? n.t
   : "TIMER " + (s => Math.floor(s / 3600) + ":" + two(Math.floor(s % 3600 / 60)) + ":" + two(s % 60))(Math.round((n.d - now) / 1e3));
 async function run(iso, family) {
   now = Date.parse(iso); const real = Date.now; Date.now = () => now; let out;
-  const store = { "wakeup.duties": payload };
+  const store = { "wakeup.reports": payload };
   const env = { args: { queryParameters: {} }, config: { runsInWidget: true, widgetFamily: family },
     Keychain: { contains: k => k in store, get: k => store[k] }, ListWidget: S, Color, Font,
     Script: { setWidget: w => out = w, complete() {} } };

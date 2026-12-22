@@ -12,9 +12,6 @@
 <link rel="icon" type="image/png" href="favicon-32.png">
 <meta name="theme-color" content="#07111D">
 <meta name="color-scheme" content="light dark">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
@@ -23,7 +20,7 @@
   --ocean-1:#E2ECF6; --ocean-2:#C7D8EA; --land:#FAFCFE; --land-edge:#AFC1D6; --night:rgba(20,40,70,.13); --grat:rgba(13,27,46,.06); --rim:rgba(31,127,209,.25);
   --sheet-shadow:0 -10px 40px rgba(13,27,46,.18);
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
-  --round:ui-rounded,"SF Pro Rounded","Nunito",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --round:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
@@ -59,7 +56,7 @@ main{flex:1;min-height:0;position:relative}
 .tab{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;display:none}
 .tab.on{display:block}
 .wrap{max-width:720px;margin:0 auto;padding:12px 18px 40px}
-h1{font:800 34px/1.1 var(--round);letter-spacing:-.01em;margin:14px 0 4px}
+h1{font:700 34px/1.1 var(--round);letter-spacing:-.01em;margin:14px 0 4px}
 h2{font:700 20px/1.2 var(--round);margin:30px 0 10px}
 h3{font:600 15px/1.3 var(--sans);margin:0}
 .sub{color:var(--muted);margin:0 0 14px}
@@ -98,7 +95,7 @@ html[data-wide] body:has(#nudge) .lcard{bottom:96px}
 .wg-h b{font-weight:700;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
 .wg-h em{margin-left:auto;font-style:normal;font-weight:700;color:var(--text);padding-left:8px}
 .wg-sp{flex:1;min-height:4px}
-.wg-big{font:800 26px/1.05 var(--round);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wg-big{font:700 26px/1.05 var(--round);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wg-big small,.wg-clk small{font-size:.5em;font-weight:700;color:var(--muted);margin-left:2px}
 .wg.s .wg-big{font-size:23px}
 .wg-mid{font:700 19px/1.15 var(--round);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -207,7 +204,7 @@ nav.bar button.on{color:var(--op)}
 .af-leg{grid-template-columns:18px 1fr auto}.af-leg .af-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--hair);align-self:center}.af-leg.on .af-dot{border:5px solid var(--op)}
 .lhead .seg{flex:0 0 auto}.lhead .seg button{padding:6px 14px}
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 12px}
-.cal-title{border:0;background:none;padding:4px 2px;color:var(--text);font:800 24px/1.1 var(--round);display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.cal-title{border:0;background:none;padding:4px 2px;color:var(--text);font:700 24px/1.1 var(--round);display:inline-flex;align-items:center;gap:8px;cursor:pointer}
 .cal-title svg{width:16px;height:16px;color:var(--muted);transition:transform .2s}
 .cal-nav{display:flex;gap:6px;align-items:center}
 .cal-nav button{height:36px;min-width:36px;border-radius:12px;border:1px solid var(--hair);background:var(--surface);color:var(--text);font-size:20px;line-height:1;display:grid;place-items:center;padding:0 10px}
@@ -236,12 +233,12 @@ nav.bar button.on{color:var(--op)}
 .cal-d.today .n{background:var(--op);color:#fff}
 .cal-d.sel{box-shadow:inset 0 0 0 2px var(--text)}
 .cal-d .ic{height:19px;display:grid;place-items:center}.cal-d .ic svg{width:19px;height:19px}
-.cal-d .c{font-size:10.5px;font-weight:800;letter-spacing:.02em;line-height:12px;height:12px;max-width:100%;overflow:hidden;text-overflow:clip;white-space:nowrap}
+.cal-d .c{font-size:10.5px;font-weight:700;letter-spacing:.02em;line-height:12px;height:12px;max-width:100%;overflow:hidden;text-overflow:clip;white-space:nowrap}
 .cal-d .dim{opacity:.55}
-.cal-dh{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 8px;font-weight:800;font-size:15px;color:var(--op)}
+.cal-dh{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 8px;font-weight:700;font-size:15px;color:var(--op)}
 .ag{background:var(--surface);border-radius:16px;overflow:hidden}
 .ag-trip{padding:12px 14px;border-bottom:1px solid var(--hair);background:color-mix(in srgb,var(--op) 10%,var(--surface))}
-.ag-trip b{font:800 16px var(--round);letter-spacing:.01em;display:block}.ag-trip span{font-size:12.5px;color:var(--muted)}
+.ag-trip b{font:700 16px var(--round);letter-spacing:.01em;display:block}.ag-trip span{font-size:12.5px;color:var(--muted)}
 .ag-r{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:center;width:100%;padding:12px 14px;border:0;border-bottom:1px solid var(--hair);background:none;text-align:left;color:var(--text);font:inherit}
 button.ag-r{cursor:pointer}.ag-r:last-child{border-bottom:0}
 .ag-r>svg{width:22px;height:22px;color:var(--muted)}
@@ -273,7 +270,7 @@ button.ag-r{cursor:pointer}.ag-r:last-child{border-bottom:0}
 
 /* stats */
 .hero{padding:6px 0 4px}
-.hero .big{font:800 64px/1 var(--round);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hero .big{font:700 64px/1 var(--round);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .hero .lbl{color:var(--muted);margin-top:4px}
 .kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px;margin-top:20px}
 .kv div .num{font-size:26px;display:block;line-height:1.1}
@@ -735,7 +732,7 @@ function editFlight(id){
   const f=BYID[id];if(!f)return;const tzA=tzOf(f.dep),tzB=tzOf(f.arr),ra=f.repAt||f.dep;
   Sheet.open(`<h2 style="margin-top:6px">Edit ${esc(f.flt)}</h2>
   <div class="form">
-   <label>Flight<input id="e-flt" value="${esc(f.flt)}" autocapitalize="characters" placeholder="EK191"></label>
+   <label>Flight<input id="e-flt" value="${esc(f.flt)}" autocapitalize="characters" placeholder="YU301"></label>
    <label>Date, local<input type="date" id="e-date" value="${f.out?esc(ymdIn(f.out,tzA)):esc(f.date)}"></label>
    <label>From<input id="e-dep" value="${esc(f.dep)}" maxlength="3" autocapitalize="characters"></label>
    <label>To<input id="e-arr" value="${esc(f.arr)}" maxlength="3" autocapitalize="characters"></label>
@@ -782,11 +779,11 @@ const Find={
     for(const r of Array.isArray(rows)?rows:[]){const dep=r.orig_iata,arr=r.dest_iata_actual||r.dest_iata,o=Date.parse(r.datetime_takeoff||""),i=Date.parse(r.datetime_landed||"");if(!dep||!arr||!o)continue;
      if(ymdIn(new Date(o),tzOf(dep))!==date)continue;out.push({flt:no,dep,arr,out:new Date(o),inn:i>o?new Date(i):null,ac:r.type?FR24.typeName(r.type):"",reg:r.reg?String(r.reg).toUpperCase():"",al:"",src:"Flightradar24, take-off and landing",status:""})}}catch(e){err=err||e.message}}}
   return{out,err}},
- emp(){if(Prof.on())return Prof.cfg().al;const c=new Map();for(const f of FL)if(f.cat==="O"&&f.emp)c.set(f.emp,(c.get(f.emp)||0)+1);return[...c.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]||"Emirates"},
+ emp(){return Prof.emp()},
  open(date,flt){const today=ymdIn(new Date(),tzOf(Cal.home()));date=date||today;let legs=[],pick=0,cat=lsGet("contrail.addcat","O");if(!CATN[cat]||cat==="X")cat="O";
   const keys=ADB.key()||FR24.key();let usual=null;
   Sheet.open(`<h2 style="margin-top:6px">Add a flight</h2>
-   <div class="form"><label>Date, local<input type="date" id="af-date" value="${esc(date)}"></label><label>Flight<input id="af-flt" value="${esc(flt||"")}" placeholder="EK191" autocapitalize="characters" autocomplete="off"></label></div>
+   <div class="form"><label>Date, local<input type="date" id="af-date" value="${esc(date)}"></label><label>Flight<input id="af-flt" value="${esc(flt||"")}" placeholder="YU301" autocapitalize="characters" autocomplete="off"></label></div>
    <div class="d-acts"><button class="btn pri" id="af-find">Find flight</button><button class="btn" id="af-own">Enter it myself</button></div>
    <p class="note" id="af-msg">${keys?"Looks the flight up: AeroDataBox for the schedule, including days ahead, and Flightradar24 for flights that have flown.":"Without an AeroDataBox or Flightradar24 key, Contrail finds the route the flight usually flies, and you add the times."}</p>
    <div id="af-res"></div>`,el=>{
@@ -802,7 +799,7 @@ const Find={
     res.querySelector("#af-cat").onclick=e=>{const b=e.target.closest("[data-c]");if(b){cat=b.dataset.c;lsSet("contrail.addcat",cat);draw()}};
     res.querySelector("#af-add").onclick=()=>this.add(legs[pick],cat)};
    const find=async()=>{const no=FR24.fltNo($("#af-flt").value),d=$("#af-date").value;
-    if(!no){msg.textContent="Enter a flight number, like EK191.";return}if(!/^\d{4}-\d\d-\d\d$/.test(d)){msg.textContent="Choose the date.";return}
+    if(!no){msg.textContent="Enter a flight number, like YU301.";return}if(!/^\d{4}-\d\d-\d\d$/.test(d)){msg.textContent="Choose the date.";return}
     if(navigator.onLine===false){msg.textContent="No internet connection. Enter it yourself, or try again once you're online.";return}
     $("#af-find").disabled=true;msg.textContent="Looking up "+no+"…";legs=[];pick=0;draw();
     try{const r=await this.legs(no,d);legs=r.out.sort((a,b)=>a.out-b.out);usual=null;
@@ -829,9 +826,9 @@ const Find={
 /* ---------- navigation ---------- */
 let CUR="globe";
 function go(t){CUR=t;document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("on",s.id==="t-"+t));document.querySelectorAll("#bar button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
-  if(t==="globe"&&Globe.ctx)Globe.resize();if(t==="wake")WakeTab.open();if(t==="today")Widgets.render();if(t==="log")Log.render();if(t==="stats")Stats.render();if(t==="add")AddUI.render();if(t==="set")Settings.render();Globe.active(t==="globe")}
+  if(t==="globe"&&Globe.ctx)Globe.resize();if(t==="wake")WakeTab.open();else WakeTab.shown();if(t==="today")Widgets.render();if(t==="log")Log.render();if(t==="stats")Stats.render();if(t==="add")AddUI.render();if(t==="set")Settings.render();Globe.active(t==="globe")}
 document.querySelectorAll("#bar button").forEach(b=>b.onclick=()=>go(b.dataset.t));
-function refreshAll(){clearTimeout(refreshAll.ms);refreshAll.ms=setTimeout(()=>Miles.check(),500);build();if(Globe.ctx){Globe.chips();Globe.rebuild()}updateBadge();if(CUR==="today")Widgets.render();if(CUR==="log")Log.render();if(CUR==="stats")Stats.render();if(CUR==="set")Settings.render()}
+function refreshAll(){clearTimeout(refreshAll.ms);refreshAll.ms=setTimeout(()=>Miles.check(),500);build();if(Globe.ctx){Globe.chips();Globe.rebuild()}updateBadge();WakeTab.sync();if(CUR==="today")Widgets.render();if(CUR==="log")Log.render();if(CUR==="stats")Stats.render();if(CUR==="set")Settings.render()}
 function updateBadge(){const n=FL.filter(needsReview).length;const b=document.getElementById("rbadge");b.hidden=!n;b.textContent=n;b.parentElement.setAttribute("aria-label",n?`Settings, ${n} flight${n>1?"s":""} to review`:"Settings")}
 
 /* ---------- globe ---------- */
@@ -1176,7 +1173,7 @@ const CALK={off:["home","var(--ok)"],free:["home","var(--muted)"],leave:["sun","
 
 /* ---------- logbook: month calendar, like a roster, and the full list ---------- */
 const Cal={
- home(){if(Prof.on())return Prof.cfg().base;const o=FL.filter(f=>f.cat==="O"&&f.t<=Date.now());return baseOf(o.length?o[o.length-1]:{})},
+ home(){return Prof.cfg().base},
  // every day that has something: flights by their local departure day, duties, and the trip it belongs to
  data(){const key=FL.length+":"+(store.duties||[]).length+":"+HDUT.length+":"+(store.del||[]).length;if(this._f===FL&&this._k===key)return this._d;
   const D=new Map(),get=k=>{let x=D.get(k);if(!x){x={fl:[],ar:[],du:[],trip:null,band:null};D.set(k,x)}return x};
@@ -1470,8 +1467,8 @@ const Review={render(){
    card.querySelectorAll("[data-ap]").forEach(b=>b.onclick=()=>addAirport(b.dataset.ap));});
 }};
 function addAirport(code,after){
-  Sheet.open(`<h2 style="margin-top:6px">Add ${esc(code)}</h2><p class="small">Latitude and longitude in decimal degrees, and the airport's time zone, for example Asia/Dubai.</p>
-  <div class="form"><label class="full">City<input id="a-c"></label><label>Latitude<input id="a-la" inputmode="decimal"></label><label>Longitude<input id="a-lo" inputmode="decimal"></label><label>Country code<input id="a-cc" maxlength="2" placeholder="AE"></label><label>Time zone<input id="a-tz" placeholder="Asia/Dubai"></label></div>
+  Sheet.open(`<h2 style="margin-top:6px">Add ${esc(code)}</h2><p class="small">Latitude and longitude in decimal degrees, and the airport's time zone, for example Europe/Lisbon.</p>
+  <div class="form"><label class="full">City<input id="a-c"></label><label>Latitude<input id="a-la" inputmode="decimal"></label><label>Longitude<input id="a-lo" inputmode="decimal"></label><label>Country code<input id="a-cc" maxlength="2" placeholder="PT"></label><label>Time zone<input id="a-tz" placeholder="Europe/Lisbon"></label></div>
   <div class="d-acts"><button class="btn pri" id="a-save">Save airport</button>${CAP.sample?`<button class="btn" id="a-look">Look it up</button>`:""}</div><p class="note" id="a-msg"></p>`,el=>{
    const fill=o=>{el.querySelector("#a-c").value=o.city||"";el.querySelector("#a-la").value=o.lat??"";el.querySelector("#a-lo").value=o.lon??"";el.querySelector("#a-cc").value=o.country||"";el.querySelector("#a-tz").value=o.tz||""};
    const lk=el.querySelector("#a-look");if(lk)lk.onclick=async()=>{el.querySelector("#a-msg").textContent="Looking up "+code+"…";try{const o=await CAP.sample.json(`Give details for the airport with IATA code ${code}. Reply with JSON only: {"city":string,"lat":number,"lon":number,"country":ISO 3166-1 alpha-2 string,"tz":IANA time zone string}.`,{modelTier:"quick"});fill(o);el.querySelector("#a-msg").textContent="Check the details, then save."}catch(e){el.querySelector("#a-msg").textContent="Lookup failed. Enter the details by hand."}};
@@ -1536,6 +1533,9 @@ const Settings={open:{},render(){
   <div class="panel" style="margin-top:10px"><h3 style="margin-bottom:8px">AeroDataBox</h3>${ADB.key()?`<p style="margin:0 0 10px">Your RapidAPI key is saved on this ${DEVN}.</p><div class="d-acts" style="margin-top:0"><button class="btn sm" id="adb-test">Test connection</button><button class="btn sm" id="adb-del" style="color:var(--x)">Remove key</button></div>`
    :`<div class="form"><label class="full">RapidAPI key<input id="adb-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your RapidAPI key"></label></div><div class="d-acts"><button class="btn sm pri" id="adb-save">Save key</button></div>`}
    <div class="live" id="adb-tst"></div>${ADB.key()?`<div class="quota" id="adb-q">${Quota.adbHtml()}</div>`:""}</div>
+  <div class="panel" id="tt-box" style="margin-top:10px"><h3 style="margin-bottom:8px">TomTom</h3>${TT.key()?`<p style="margin:0 0 10px">Your API key is saved on this ${DEVN}.</p><div class="d-acts" style="margin-top:0"><button class="btn sm" id="tt-test">Test connection</button><button class="btn sm" id="tt-del" style="color:var(--x)">Remove key</button></div>`
+   :`<p style="margin:0 0 10px">Satellite map, live traffic and driving time to the airport in Wake Up. Free, no card needed: sign up at <a href="https://developer.tomtom.com" target="_blank" rel="noopener">developer.tomtom.com</a> and copy your API key.</p><div class="form"><label class="full">API key<input id="tt-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your TomTom API key"></label></div><div class="d-acts"><button class="btn sm pri" id="tt-save">Save key</button></div>`}
+   <div class="live" id="tt-tst"></div></div>
   ${FR24.key()||ADB.key()?(()=>{const m=FR24.missing().length;return`<div class="set" style="margin-top:10px"><div class="it"><span class="lab">Fill in past flights<small>${m?nf0.format(m)+" past flights are missing the aircraft, registration or airline":"Nothing left that your keys can look up"}</small></span>${FR24.run?`<button class="btn sm" id="fr-stop">Stop</button>`:`<button class="btn sm pri" id="fr-fill" ${m?"":"disabled"}>Fill in</button>`}</div><div class="it col" style="border-bottom:0;min-height:0;padding-top:0"><div class="live${FR24.state?" "+FR24.state:""}" id="fr-stat" style="margin-top:0">${esc(FR24.status)}</div></div>${(()=>{const n=FR24.pending().length;return n&&!FR24.run?`<div class="it"><span class="lab">Found, not saved yet<small>${nf0.format(n)} flights with new details</small></span><button class="btn sm" id="fr-rev">Review</button></div>`:""})()}</div>`})():""}
   <p class="note">Flightradar24 follows your flight live on the globe. Fill in tries Flightradar24 first, as far back as your plan allows, then AeroDataBox for the rest of the last year (its free plan allows about 200 flights a month). You can leave Settings while it works. Keys stay on this ${DEVN} and aren't included in backups.</p>
   <div class="panel" style="margin-top:10px"><h3 style="margin-bottom:6px">adsbdb</h3><p style="margin:0">Free, no key needed. Fills in the aircraft type from the registration, shows aircraft photos, and finds the route a flight number usually flies. ${(()=>{const c=ADSBDB.c(),n=Object.keys(c).filter(k=>k[0]==="a"&&c[k].v).length;return n?esc(nf0.format(n))+" aircraft looked up so far.":""})()}</p></div>
@@ -1547,7 +1547,7 @@ const Settings={open:{},render(){
    <div class="d-acts" style="margin-top:0"><button class="btn" id="bk-json">Save backup</button><button class="btn" id="bk-csv">Save logbook as CSV</button><label class="btn" style="display:inline-block">Restore backup<input type="file" id="bk-in" accept=".json,application/json" hidden></label></div>
    <p class="small" style="margin:10px 0 0">${esc(Backup.line())}</p>
   </div>
-  <p class="note" style="margin-top:30px">Contrail, version 2.32 (22 Dec 2026). Your logbook and settings are saved on this device${dbDoc?" and to your Claude account":""}. Save a backup now and then, and to move to another version of Contrail.</p>`;
+  <p class="note" style="margin-top:30px">Contrail, version 2.40 (22 Dec 2026). Your logbook and settings are saved on this device${dbDoc?" and to your Claude account":""}. Save a backup now and then, and to move to another version of Contrail.</p>`;
   const W=document.getElementById("setwrap");Review.render();
   const lwp=()=>{const e=document.getElementById("lwp");if(e){e.style.height=Math.max(1,disp().lw*1.6)+"px";e.style.opacity=disp().op}};lwp();
   const upd=()=>{save();Globe._C=null;if(Globe.ctx)Globe.kick()};
@@ -1575,6 +1575,9 @@ const Settings={open:{},render(){
   if(FR24.key())Quota.frLoad(false).then(()=>Quota.paint()).catch(()=>{});
   const frCr=document.getElementById("fr-cr");if(frCr)frCr.onchange=()=>{const v=Math.round(+frCr.value);store.fr24plan=Object.assign({},store.fr24plan,{credits:v>0?v:0});save();Quota.paint()};
   const frRn=document.getElementById("fr-rn");if(frRn)frRn.onchange=()=>{store.fr24plan=Object.assign({},store.fr24plan,{renews:/^\d{4}-\d\d-\d\d$/.test(frRn.value)?frRn.value:""});save();Quota.paint()};
+  const ttS=document.getElementById("tt-save");if(ttS)ttS.onclick=()=>{const k=document.getElementById("tt-key").value.trim();if(k.length<20){toast("That doesn't look like a full API key");return}TT.setKey(k);this.render();toast("TomTom key saved")};
+  const ttD=document.getElementById("tt-del");if(ttD)ttD.onclick=()=>{if(!confirm("Remove the TomTom API key from this "+DEVN+"?"))return;TT.setKey("");this.render();toast("API key removed")};
+  const ttT=document.getElementById("tt-test");if(ttT)ttT.onclick=async()=>{line("tt-tst","Connecting to TomTom…");try{line("tt-tst",await TT.test(),"done")}catch(e){line("tt-tst",e.message,"err")}};
   const adS=document.getElementById("adb-save");if(adS)adS.onclick=()=>{const k=document.getElementById("adb-key").value.trim();if(k.length<20){toast("That doesn't look like a full RapidAPI key");return}ADB.setKey(k);this.render();toast("RapidAPI key saved")};
   const adD=document.getElementById("adb-del");if(adD)adD.onclick=()=>{if(!confirm("Remove the RapidAPI key from this "+DEVN+"?"))return;ADB.setKey("");this.render();toast("RapidAPI key removed")};
   const adT=document.getElementById("adb-test");if(adT)adT.onclick=async()=>{line("adb-tst","Connecting to AeroDataBox…");try{await ADB.get("/health/services/airports/OMDB/feeds");line("adb-tst","Connected. AeroDataBox accepted the key.","done");Quota.paint()}catch(e){line("adb-tst",e.message,"err")}};
@@ -1602,7 +1605,7 @@ const AddUI={rendered:false,pending:null,
   <p class="small" style="margin:0 2px 8px">Or enter every detail yourself:</p>
   <div class="form" id="mform">
    <label>Date<input type="date" id="m-date"></label><label>Flight<input id="m-flt" placeholder="EK031" autocapitalize="characters"></label>
-   <label>From<input id="m-dep" placeholder="DXB" maxlength="3" autocapitalize="characters"></label><label>To<input id="m-arr" placeholder="LHR" maxlength="3" autocapitalize="characters"></label>
+   <label>From<input id="m-dep" placeholder="LIS" maxlength="3" autocapitalize="characters"></label><label>To<input id="m-arr" placeholder="LHR" maxlength="3" autocapitalize="characters"></label>
    <label>Out, local<input type="time" id="m-out"></label><label>In, local<input type="time" id="m-in"></label>
    <label>Counts as<select id="m-cat"><option value="O">Operating</option><option value="D">Deadhead</option><option value="P">Personal</option></select></label><label>Employer<input id="m-emp" value="${esc(Prof.emp())}"></label>
    <label>Aircraft<input id="m-ac" placeholder="Boeing 777-300ER"></label><label>Registration<input id="m-reg" placeholder="A6-EGA" autocapitalize="characters"></label>
@@ -2347,10 +2350,10 @@ const Year={
 // (euroAtlantic's Operations Manual Part A, chapter 7) can differ and always wins, so every number can be changed in Settings.
 const Prof={
  cfg(){return Object.assign({al:"euroAtlantic",base:"LIS",from:""},store.prof||{})},
- // the day the new airline starts, reached?
- on(day){const P=this.cfg();return!!P.from&&(day||ymdIn(new Date(),"UTC"))>=P.from},
- easa(f){const P=this.cfg();if(f.emp==="Emirates"||f.al==="Emirates")return false;return f.emp===P.al||f.emp==="euroAtlantic"||/^(YU|MMZ)\s?\d/i.test(f.flt||"")||(!!P.from&&(f.date||"")>=P.from)},
- emp(){return this.on()?this.cfg().al:"Emirates"}
+ // flights with no airline count as the new one from its first day, or from the day Emirates ended
+ mine(f){return(f.date||"")>=(this.cfg().from||"2026-12-22")},
+ easa(f){const P=this.cfg();if(f.emp==="Emirates"||f.al==="Emirates")return false;return f.emp===P.al||f.emp==="euroAtlantic"||/^(YU|MMZ)\s?\d/i.test(f.flt||"")||this.mine(f)},
+ emp(){return this.cfg().al}
 };
 const Duty={
  EASA:{b28:100,byr:900,b12:1000,d7:60,d14:110,d28:190,home:12,away:10,pre:75,post:30,cab:0,dis:"most"},
@@ -2527,7 +2530,7 @@ const Trip={
   const off=t=>tzOffsetMin(t,tzB)-tzOffsetMin(t,tzA),d=off(f.inn?+f.inn:now),dh=Math.abs(d)/60;
   const diff=d===0?`Same time as ${esc(shortCity(f.dep))}`:`${dh%1?nf1.format(dh):dh} h ${d>0?"ahead of":"behind"} ${esc(shortCity(f.dep))}`;
   const until=t=>{const m=(t-now)/6e4;return m<=0?"":m<90?"in "+Math.round(m)+" min":m<48*60?"in "+durText(m/60):"in "+Math.round(m/1440)+" days"};
-  const A=ap(f.arr),cc=A&&A[1],cur=cc&&CURR[cc],homeCur=(()=>{const h=ap(baseOf(f));return(h&&CURR[h[1]])||"AED"})();
+  const A=ap(f.arr),cc=A&&A[1],cur=cc&&CURR[cc],homeCur=(()=>{const h=ap(baseOf(f));return(h&&CURR[h[1]])||"EUR"})();
   const C=(k,v,sub)=>this.cell(k,v,sub);
   Sheet.open(`<div class="d-route"><span class="num">${esc(f.dep)}</span><div class="mid">${esc(f.flt)}<br>${f.bh!=null?HM(f.bh)+" block":""}</div><span class="num">${esc(f.arr)}</span></div>
    <div class="d-city"><span>${esc(city(f.dep))}</span><span>${esc(city(f.arr))}</span></div>
@@ -2730,9 +2733,9 @@ const Tools={
   <div class="set">
    <div class="it"><span class="lab">Airline<small>Flight numbers starting YU or MMZ count as euroAtlantic, EK as Emirates</small></span><input class="numin txtin" data-prof="al" value="${esc(P.al)}" aria-label="Airline" autocomplete="off"></div>
    <div class="it"><span class="lab">Home base<small>Airport code</small></span><input class="numin" data-prof="base" value="${esc(P.base)}" maxlength="3" autocapitalize="characters" autocomplete="off" aria-label="Home base"></div>
-   <div class="it"><span class="lab">First day<small>${P.from?(Prof.on()?"Home, the world clock and new flights use "+esc(P.al)+" and "+esc(P.base)+" now":"Until then Contrail stays with Emirates and Dubai"):"Leave empty until you know it"}</small></span><input class="numin datein" type="date" data-prof="from" value="${esc(P.from)}" aria-label="First day"></div>
+   <div class="it"><span class="lab">First day<small>Leave empty until you know it</small></span><input class="numin datein" type="date" data-prof="from" value="${esc(P.from)}" aria-label="First day"></div>
   </div>
-  <p class="note">From your first day, flights without an airline count as ${esc(P.al)}, home base is ${esc(shortCity(P.base))}, and duties are checked against EASA rules. Your Emirates history stays as it is.</p>
+  <p class="note">Home is ${esc(shortCity(P.base))} everywhere in Contrail, new flights count as ${esc(P.al)}, and their duties are checked against EASA rules. Your Emirates history keeps Dubai as its base, so past layovers and trips stay right.</p>
   <h2>Flight time limitations</h2>
   <div class="set">${R("d7","Duty hours","In 7 days")}${R("d14","Duty hours","In 14 days")}${R("d28","Duty hours","In 28 days")}${R("b28","Block hours","In 28 days")}${R("byr","Block hours","In a calendar year")}${R("b12","Block hours","In 12 calendar months")}</div>
   <div class="set" style="margin-top:10px">${R("home","Minimum rest at home base","Hours, or the duty before it if longer")}${R("away","Minimum rest away","Hours, or the duty before it if longer; 14 after a long trip")}</div>
@@ -3172,7 +3175,7 @@ const Widgets={KEY:"contrail.widgets",edit:false,wx:{},mk:"",
  wxLine(code,t,label){const w=this.wxOf(code),x=w&&WX.at(w,t);if(!x)return"";return`<div class="wg-wx">${wxIcon(x.code,22)}<b class="num">${Math.round(x.temp)}°</b><span>${esc(WX.text(x.code))}${label?", "+esc(label):""}</span></div>`},
  ctx(){const now=Date.now(),home=Cal.home(),tzH=tzOf(home),cur=Globe.cur();let last=null;
   for(const f of FL)if(f.cat!=="X"&&f.inn&&+f.inn<=now&&(!last||+f.inn>+last.inn))last=f;
-  return{now,home,tzH,f:cur.live||cur.next,live:cur.live,here:cur.live?null:last?last.arr:home,today:ymdIn(new Date(now),tzH)}},
+  return{now,home,tzH,f:cur.live||cur.next,live:cur.live,here:cur.live?null:last&&!(last.arr===baseOf(last)&&last.arr!==home)?last.arr:home,today:ymdIn(new Date(now),tzH)}},
  // where you'll be: the layover going on now, or the next one
  lay(c){const L=layoversAll(),l=L.find(x=>x.from<=c.now&&x.to>c.now)||L.find(x=>x.from>c.now);if(!l)return null;
   l.f=FL.find(f=>f.arr===l.st&&f.inn&&+f.inn===l.from)||null;return l},
@@ -3309,15 +3312,39 @@ const Widgets={KEY:"contrail.widgets",edit:false,wx:{},mk:"",
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&CUR==="today")this.render()})}
 };
 /* ---------- Wake Up ----------
-   The Wake Up planner (wake-up times, staff buses to EGHQ and hotel pickups) is its own page in wakeup/, kept exactly
-   as tested, and shown here in a frame that grows with it so this tab scrolls like the others. It saves under its own
-   keys (egp, egw, egbus) on this same site, so duties and pickups from the separate Wake Up app are already here. */
+   The Wake Up planner (wake-up and taxi times for every report, hotel pickups, the drive to the airport) is its own
+   page in wakeup/, shown here in a frame that grows with it so this tab scrolls like the others. Contrail hands it the
+   duties from the roster; it saves them with their pickups and alarm marks under its own keys (wkduties, wksent). */
 const WakeTab={
- open(){const f=document.getElementById("wkf");if(!f)return;if(!f.dataset.on){f.dataset.on="1";f.onload=()=>this.ready(f);f.src="wakeup/index.html"}else this.fit()},
- ready(f){this.theme();const d=f.contentDocument;if(!d||!d.body)return;try{new ResizeObserver(()=>this.fit()).observe(d.body)}catch(e){}this.fit()},
+ open(){const f=document.getElementById("wkf");if(!f)return;if(!f.dataset.on){f.dataset.on="1";f.onload=()=>this.ready(f);f.src="wakeup/index.html"}else{this.fit();this.sync();this.shown()}},
+ win(){const f=document.getElementById("wkf");return f&&f.contentWindow&&f.contentWindow.wakeSync?f.contentWindow:null},
+ // the drive looks up where you are only while this tab is open
+ shown(){const w=this.win();if(w)w.wakeShow(CUR==="wake")},
+ // duties leaving home, each with its first layover's flight; later stops of the same trip follow as pickups of their own
+ list(){const home=Prof.cfg().base,now=Date.now(),L=[];let on=null,prev=null;
+  const wall=(t,c)=>t+tzOffsetMin(t,tzOf(c))*6e4,route=p=>[p.fl[0].dep,...p.fl.map(f=>f.arr)].join("-");
+  for(const p of Duty.periods()){const a=p.fl[0],z=p.fl[p.fl.length-1];if(p.base!==home)continue;
+   if(a.dep===home){on={k:a.id,t:Math.round(p.start/6e4)*6e4,est:!p.repKnown,f:a.flt||"",s:route(p),tn:z.arr===home};L.push(on)}
+   else if(prev&&prev.fl[prev.fl.length-1].arr===a.dep&&+a.out-prev.lastIn<14*864e5){
+    const r={rd:Math.round(wall(+a.out,a.dep)/6e4)*6e4,rf:a.flt||"",rs:route(p),rr:hm(z.inn,tzOf(z.arr)),rz:z.arr};
+    if(on&&!on.rd)Object.assign(on,r);else L.push(Object.assign({k:a.id,lo:true,t:prev.lastIn},r))}
+   prev=p;if(z.arr===home)on=null}
+  return L.filter(d=>(d.rd||d.t)>now-864e5)},
+ sync(){const w=this.win();if(w)try{w.wakeSync(this.list())}catch(e){console.error(e)}},
+ ready(f){this.theme();this.sync();this.shown();const d=f.contentDocument;if(!d||!d.body)return;try{new ResizeObserver(()=>this.fit()).observe(d.body)}catch(e){}this.fit()},
  fit(){const f=document.getElementById("wkf"),d=f&&f.contentDocument,sc=d&&(d.getElementById("sc")||d.body);if(!sc)return;const h=Math.ceil(sc.getBoundingClientRect().height);if(h>0&&Math.abs(f.offsetHeight-h)>1)f.style.height=h+"px"},
  theme(){const f=document.getElementById("wkf"),r=f&&f.contentDocument&&f.contentDocument.documentElement;if(!r)return;const t=document.documentElement.getAttribute("data-theme");if(t)r.setAttribute("data-theme",t);else r.removeAttribute("data-theme")}
 };
+// TomTom key for Wake Up's drive to the airport; kept on this device only, like the other keys
+const TT={
+ key(){try{return localStorage.getItem("contrail.ttkey")||""}catch(e){return""}},
+ setKey(k){try{k?localStorage.setItem("contrail.ttkey",k):localStorage.removeItem("contrail.ttkey")}catch(e){}const w=WakeTab.win();if(w)w.wakeKey()},
+ // a fixed drive across Lisbon (Rossio to the airport), so testing sends no real location
+ async test(){let r;try{r=await fetchT("https://api.tomtom.com/routing/1/calculateRoute/38.71390,-9.13940:38.76837,-9.12910/json?traffic=true&key="+encodeURIComponent(this.key()),{cache:"no-store"})}catch(e){throw new Error("No answer from TomTom. Check your connection.")}
+  if(r.status===401||r.status===403)throw new Error("TomTom didn't accept the key.");if(!r.ok)throw new Error("TomTom answered with an error ("+r.status+").");
+  const s=(await r.json()).routes[0].summary;return`Connected. Rossio to the airport is ${Math.round(s.travelTimeInSeconds/60)} min right now.`}
+};
+window.WakeKey=()=>{go("set");const e=document.getElementById("tt-box");if(e)e.scrollIntoView({block:"center"})};
 const Rot={a:0,wide:null,
  set(){const R=document.documentElement,coarse=matchMedia("(pointer:coarse)").matches;
   let o=typeof window.orientation==="number"?window.orientation:(screen.orientation?screen.orientation.angle:90);if(o>180)o-=360;

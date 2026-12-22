@@ -19,29 +19,11 @@ const server = http.createServer((q, r) => {
   r.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r);
 });
 
-// ---------- made-up roster (as the PDF reader's text items: s=text, x/y=position)
-const it = (s, x, y) => ({ s, x, y });
-const NOV = [[
-  it("01-11-2026 to 30-11-2026 All times are in local", 0, 900),
-  it("10 Tue", 0, 800), it("06:10 139 DXB 08:30 PRG 12:45", 50, 800),          // layover PRG
-  it("12 Thu", 0, 780), it("12:35 140 PRG 14:05 DXB 22:10", 50, 780),
-  it("14 Sat", 0, 700), it("06:00 857 DXB 08:00 KWI 08:15", 50, 700),          // daytime turnaround
-  it("09:10 858 KWI 09:45 DXB 12:30", 50, 690),
-  it("16 Mon", 0, 600), it("20:10 847 DXB 22:00 DOH 22:15", 50, 600),          // short overnight layover (12h45 on ground)
-  it("17 Tue", 0, 580), it("10:00 848 DOH 11:00 DXB 13:15", 50, 580),
-  it("19 Thu", 0, 500), it("21:40 855 DXB 23:30 KWI 00:25", 50, 500),          // overnight turnaround
-  it("20 Fri", 0, 480), it("00:40 856 KWI 01:40 DXB 04:20", 50, 480),
-  it("22 Sun", 0, 400), it("02:25 510 DXB 04:21 DXB 04:40", 50, 400),          // air return, then re-departure
-  it("02:25 510 DXB 06:03 DEL 10:50", 50, 390), it("09:55 511 DEL 11:34 DXB 13:20", 50, 380),
-  it("25 Wed", 0, 300), it("01:20 003 DXB 02:50 LHR 06:55", 50, 300),          // zero-padded flight number
-  it("27 Fri", 0, 280), it("09:00 004 LHR 10:05 DXB 20:00", 50, 280),
-]];
-
 async function phone(b, tz, iso, duties) {
   const c = await b.newContext({ ...devices["iPhone 13"], timezoneId: tz });
   const p = await c.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message));
   await p.clock.install({ time: new Date(iso) });
-  await p.goto(base); await p.evaluate(d => { localStorage.clear(); if (d) localStorage.setItem("egp", JSON.stringify({ duties: d })) }, duties || null);
+  await p.goto(base); await p.evaluate(d => { localStorage.clear(); if (d) localStorage.setItem("wkduties", JSON.stringify(d)) }, duties || null);
   await p.reload(); return p;
 }
 // Tapping an alarm opens shortcuts:// (or scriptable://). Chromium then blocks input on that tab, so read the
@@ -57,7 +39,7 @@ const card = (p, f) => p.locator(".duty").filter({ hasText: f });
 async function at(p, iso) { await p.clock.setFixedTime(new Date(iso)); await p.waitForTimeout(1100); await p.evaluate(() => tick()) }
 const countdown = p => p.$eval("#tm", e => e.hidden ? "(hidden)" : e.innerText.replace(/\n/g, " | "));
 const colour = p => p.$eval("#tt", e => e.style.color);
-const dubai = (y, m, d, h, mi) => Date.UTC(y, m, d, h, mi) - 4 * 36e5;   // Dubai wall clock -> epoch
+const lis = (y, m, d, h, mi) => Date.UTC(y, m, d, h, mi);                // Lisbon in winter is UTC
 const naive = (y, m, d, h, mi) => Date.UTC(y, m, d, h, mi);              // phone-local wall clock, as stored
 
 let base;
@@ -65,49 +47,55 @@ let base;
   await new Promise(r => server.listen(0, r)); base = `http://localhost:${server.address().port}/`;
   const exe = ["/opt/pw-browsers/chromium"].find(f => fs.existsSync(f));
   const b = await chromium.launch(exe ? { executablePath: exe } : {});
-  let p;
 
-  console.log("\n== Dubai departures: bus plan (Dubai time, GMT+4)");
-  p = await phone(b, "Asia/Dubai", "2026-11-01T08:00:00Z");
-  const plan = await p.evaluate(e => [e.a, e.b].map(t => { const x = plan(t); return { wake: hm(x.wake), leave: hm(x.leave), bus: hm(x.dep), arr: hm(x.arr), wakeDay: dl(x.wake) } }),
-    { a: dubai(2026, 10, 25, 7, 15), b: dubai(2026, 10, 25, 0, 30) });
-  ok(plan[0].bus === "06:26" && plan[0].arr === "07:10" && plan[0].wake === "05:16" && plan[0].leave === "06:16", "e-gate 07:15 -> bus 06:26 (arr 07:10), wake 05:16, leave 06:16: " + JSON.stringify(plan[0]));
-  ok(plan[1].bus === "23:39" && plan[1].wake === "22:29" && noComma(plan[1].wakeDay) === "Tue 24 Nov", "e-gate 00:30 -> bus 23:39 the evening before, wake 22:29 Tue 24 Nov: " + JSON.stringify(plan[1]));
-  await p.evaluate(t => { localStorage.setItem("egp", JSON.stringify({ duties: [{ t, f: "EK001" }] })) }, dubai(2026, 10, 5, 12, 40)); await p.reload();
-  let r = await tapLink(p, '[data-al^="a:"]', "shortcuts"); p = r.page;
-  ok(shortcutText(r.url) === "10:44 AM|Wake up (e-gate 12:40)\n11:44 AM|Leave home (bus 11:54)", "Dubai alarms sent with AM/PM: " + JSON.stringify(shortcutText(r.url)));
+  const PRG = { t: lis(2026, 10, 10, 2, 0), f: "EK139", s: "LIS-PRG", rd: naive(2026, 10, 12, 14, 5), rr: "22:10", rf: "EK140", rs: "PRG-LIS" };
+  const KWI = { t: lis(2026, 10, 14, 1, 30), f: "EK857", s: "LIS-FNC", rd: naive(2026, 10, 14, 9, 45), rr: "12:30", rf: "EK858", rs: "FNC-LIS", tn: true };
+  // the sections run side by side, each in its own browser context
+  const S = [];
+  S.push((async () => { let p, r;
+  console.log("\n== Reports: wake 2h before, leave 1h, taxi 50 min, terminal 30 min, in the device's own time");
+  p = await phone(b, "Europe/Lisbon", "2026-12-01T08:00:00Z");
+  const plans = p => p.evaluate(e => e.map(t => { const x = plan(t); return [x.wake, x.leave, x.taxi, x.arr, t].map(hm).join(" ") + " " + dl(x.wake) }), [lis(2026, 11, 5, 9, 0), lis(2026, 11, 5, 0, 30)]);
+  let P = (await plans(p)).map(noComma);
+  ok(P[0] === "07:00 08:00 08:10 08:30 09:00 Sat 5 Dec", "report 09:00: " + P[0]);
+  ok(P[1] === "22:30 23:30 23:40 00:00 00:30 Fri 4 Dec", "report 00:30 wakes the evening before: " + P[1]);
+  await p.click(".man summary"); await p.fill("#eg", "0900"); await p.click("#add");
+  ok(await p.evaluate(() => duties.length === 1 && hm(duties[0].t) === "09:00"), "a typed report is read in the device's time");
+  r = await tapLink(p, '[data-al^="a:"]', "shortcuts"); p = r.page;
+  ok(shortcutText(r.url) === "7:00 AM|Wake up (report 09:00)\n8:00 AM|Leave home (taxi 08:10)", "alarms sent with AM/PM: " + JSON.stringify(shortcutText(r.url)));
   ok(r.url.startsWith("shortcuts://run-shortcut?name=E-Gate%20Alarm&input=text&text="), "alarms go to the \"E-Gate Alarm\" shortcut");
+  const words = await p.evaluate(() => document.querySelector("main").innerText + document.querySelector("main").textContent);
+  ok(!/dubai|e-gates?\b(?! alarm)|SAFA|EGHQ|\bbus\b|DXB|upload/i.test(words), "no Dubai, e-gate, bus or upload wording left");
   await p.context().close();
+  p = await phone(b, "Africa/Luanda", "2026-12-01T08:00:00Z"); P = (await plans(p)).map(noComma);
+  ok(P[0] === "08:00 09:00 09:10 09:30 10:00 Sat 5 Dec", "the same report with the device in Luanda shows an hour later: " + P[0]);
+  await p.context().close();
+  p = await phone(b, "Europe/Lisbon", "2026-03-20T08:00:00Z");
+  ok(await p.evaluate(() => { const x = plan(wall(2026, 2, 29, 3, 0)); return hm(x.wake) }) === "00:00", "night the clocks go forward: 03:00 report, wake 00:00, 2 real hours before");
+  await p.context().close();
+  })());
 
-  console.log("\n== Roster reader");
-  p = await phone(b, "Asia/Dubai", "2026-11-01T08:00:00Z");
-  const R = await p.evaluate(pages => parseRoster(pages).map(x => ({ f: x.f, s: x.s, eg: hm(x.t) + " " + dl(x.t), rf: x.ret?.rf, rs: x.ret?.rs, rd: x.ret ? ldl(x.ret.rd) + " " + lhm(x.ret.rd) : null, rr: x.ret?.rr, tn: x.ret?.tn })), NOV);
-  const g = f => R.find(x => x.f === f) || {};
-  ok(R.length === 6, "6 Dubai departures found (return legs and air-return duplicate not counted): " + R.map(x => x.f).join(" "));
-  ok(noComma(g("EK139").eg) === "06:00 Tue 10 Nov" && g("EK139").s === "DXB-PRG", "e-gate = departure - 2h30: EK139 08:30 -> 06:00");
-  ok(g("EK139").rf === "EK140" && g("EK139").rs === "PRG-DXB" && noComma(g("EK139").rd) === "Thu 12 Nov 14:05" && g("EK139").rr === "22:10" && g("EK139").tn === false, "return flight EK140 PRG-DXB Thu 12 Nov 14:05 local, lands DXB 22:10, layover");
-  ok(g("EK857").tn === true, "KWI daytime turnaround (1h30 on ground) detected");
-  ok(g("EK847").tn === false, "DOH short overnight layover (12h45 on ground) is NOT a turnaround");
-  ok(g("EK855").tn === true, "KWI overnight turnaround (lands 00:25, leaves 01:40) detected");
-  ok(g("EK510").s === "DXB-DEL" && noComma(g("EK510").eg) === "01:51 Sun 22 Nov" && g("EK510").tn === true, "air return merged into one duty: EK510 DXB-DEL, e-gate from first departure 04:21: " + JSON.stringify(g("EK510")));
-  ok(g("EK003").rf === "EK004" && g("EK003").rs === "LHR-DXB", "zero-padded flight number +1: EK003 -> EK004");
-  const noEnd = await p.evaluate(pages => { const q = JSON.parse(JSON.stringify(pages)); q[0][0].s = "01-11-2026 to All times are in local"; const o = parseRoster(q); return o && !o.error ? o.length : String(o && o.error) }, NOV);
-  ok(noEnd === 6, "roster header without an end date still reads (fixed in v1.38): " + noEnd);
-  const notLocal = await p.evaluate(pages => { const q = JSON.parse(JSON.stringify(pages)); q[0][0].s = "01-11-2026 to 30-11-2026 All times are in UTC"; return parseRoster(q).error || "accepted" }, NOV);
-  ok(/isn't in local times/.test(notLocal), "roster not in local times is refused");
-  // upload flow: a swapped-away flight is removed on re-upload, a manual e-gate is kept
-  await p.evaluate(pages => { window.__pages = pages; window.pdfItems = async () => window.__pages }, [[...NOV[0], it("18 Wed", 0, 250), it("07:00 999 DXB 09:00 BOM 13:30", 50, 250)]]);
-  await p.evaluate(t => { addDuty(t); save(); render() }, dubai(2026, 10, 21, 9, 0));
-  const upload = async () => { await p.setInputFiles("#fl", { name: "r.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF") }); await p.waitForTimeout(300) };
-  await upload(); const n1 = await p.evaluate(() => duties.length);
-  await p.evaluate(pages => { window.__pages = pages }, NOV); await upload();
-  const st = await p.textContent("#st"), left = await p.evaluate(() => duties.map(d => d.f || "manual"));
-  ok(n1 === 8 && !left.includes("EK999") && left.includes("manual") && /removed 1 no longer on your roster/.test(st), "swap: EK999 removed on re-upload, manual e-gate kept: " + st);
+  S.push((async () => { let p, r;
+  console.log("\n== Duties handed over by Contrail");
+  p = await phone(b, "Europe/Lisbon", "2026-12-01T08:00:00Z");
+  const A = { k: "a", t: lis(2026, 11, 5, 9, 0), f: "YU301", s: "LIS-GRU", rd: naive(2026, 11, 7, 20, 0), rf: "YU302", rs: "GRU-LIS", rr: "09:10", rz: "LIS" }, B = { k: "b", t: lis(2026, 11, 9, 6, 0), f: "YU401", s: "LIS-FNC-LIS", tn: true, est: true };
+  await p.evaluate(L => wakeSync(L), [A, B]);
+  ok(await p.locator(".duty").count() === 2 && /Report \(estimated\)/.test(await card(p, "YU401").innerText()) && !/estimated/.test(await card(p, "YU301").innerText()), "two duties, the one without a report time marked estimated");
+  ok(await p.locator("[data-x]").count() === 0, "roster duties have no Remove (they're removed in Contrail)");
+  await p.evaluate(L => { duties[0].a = true; duties[0].pk = Date.UTC(2026, 11, 7, 17, 0); wakeSync(L) }, [{ ...A, t: A.t + 36e5 }, B]);
+  ok(await p.evaluate(() => { const d = duties.find(d => d.k === "a"); return d.pk > 0 && !d.a && d.ac }) && /Report time changed/.test(await card(p, "YU301").innerText()), "report moved: pickup kept, new alarms asked for");
+  await p.evaluate(() => { addDuty(Date.UTC(2026, 11, 20, 9, 0)); addDuty(Date.UTC(2026, 11, 9, 6, 30)) }); await p.evaluate(L => wakeSync(L), [B]);
+  ok(await p.evaluate(() => duties.map(d => d.k || "manual").sort().join()) === "b,manual", "swapped-away duty goes, manual one stays, manual copy of a roster duty merges");
+  const C = { k: "c", lo: true, t: Date.UTC(2026, 11, 3, 12, 0), rd: naive(2026, 11, 4, 15, 0), rf: "YU77", rs: "LAD-MPM", rr: "19:00", rz: "MPM" };
+  await p.evaluate(L => wakeSync(L), [C]); ok(await card(p, "YU77").count() === 0, "a later stop stays hidden until you land there");
+  await at(p, "2026-12-03T12:01:00Z"); ok(await card(p, "YU77").locator(".pki").count() === 1 && await card(p, "YU77").locator(".ob").count() === 0, "then it shows only the hotel pickup");
   ok(p.errs.length === 0, "no page errors (" + p.errs.join("; ") + ")");
   await p.context().close();
+  })());
 
+  S.push((async () => { let p, r;
   console.log("\n== Hotel pickup: day from the return flight, phone-local time (São Paulo, GMT-3)");
-  const GRU = { t: dubai(2026, 11, 2, 6, 35), f: "EK261", s: "DXB-GRU", rd: naive(2026, 11, 4, 1, 30), rr: "22:35", rf: "EK262", rs: "GRU-DXB" };
+  const GRU = { t: lis(2026, 11, 2, 6, 35), f: "EK261", s: "LIS-GRU", rd: naive(2026, 11, 4, 1, 30), rr: "22:35", rf: "EK262", rs: "GRU-LIS" };
   p = await phone(b, "America/Sao_Paulo", "2026-12-03T15:30:00Z", [GRU]);   // Thu 3 Dec 12:30 local
   ok(await card(p, "EK261").locator(".pk .dt").count() === 0, "no day picker when the return flight is known");
   await card(p, "EK261").locator(".pki").type("2305");
@@ -130,32 +118,29 @@ let base;
   await card(p, "EK261").locator("[data-ps]").click();
   ok(/already passed/.test(await card(p, "EK261").locator(".pke").innerText()), "a pickup time that has passed is refused");
   await p.context().close();
-  // saved pickup after departure (v1.36 bug) is repaired on load
-  p = await phone(b, "America/Sao_Paulo", "2026-12-03T15:30:00Z", [{ ...GRU, pk: naive(2026, 11, 4, 23, 5) }]);
-  rt = noComma(await card(p, "EK261").locator(".rt").innerText());
-  ok((await p.evaluate(() => duties[0].pk)) === naive(2026, 11, 3, 23, 5) && /Pickup day corrected to Thu 3 Dec/.test(rt), "saved pickup Fri 4 Dec 23:05 (after the 01:30 flight) repaired to Thu 3 Dec, with a note");
-  await p.context().close();
+  })());
 
-  console.log("\n== Hotel pickup across midnight, far from Dubai (New York, GMT-5)");
+  S.push((async () => { let p, r;
+  console.log("\n== Hotel pickup across midnight, far from home (New York, GMT-5)");
   p = await phone(b, "America/New_York", "2026-11-11T15:00:00Z",
-    [{ t: dubai(2026, 10, 10, 6, 0), f: "EK201", s: "DXB-JFK", rd: naive(2026, 10, 12, 1, 40), rf: "EK202", rs: "JFK-DXB", rr: "23:00" }]);
+    [{ t: lis(2026, 10, 10, 6, 0), f: "EK201", s: "LIS-JFK", rd: naive(2026, 10, 12, 1, 40), rf: "EK202", rs: "JFK-LIS", rr: "23:00" }]);
   await card(p, "EK201").locator(".pki").type("0020"); await card(p, "EK201").locator("[data-ps]").click();
   rt = noComma((await card(p, "EK201").locator(".rt").innerText()).replace(/\n/g, " | "));
   ok(rt.includes("23:00 | wake up (Wed 11 Nov)") && rt.includes("Leave room | 00:00") && rt.includes("Hotel pickup | 00:20") && rt.includes("GMT−5"), "pickup 00:20: wake 23:00 the day before, leave 00:00");
   r = await tapLink(p, '[data-al^="ra:"]', "shortcuts"); p = r.page;
   ok(shortcutText(r.url) === "11:00 PM|Wake up (pickup 00:20)\n12:00 AM|Leave room (pickup 00:20)", "midnight alarms: 11:00 PM and 12:00 AM");
   await p.context().close();
+  })());
 
+  S.push((async () => { let p, r;
   console.log("\n== Countdown phases, colours, visibility and clean-up (Prague, GMT+1)");
-  const PRG = { t: dubai(2026, 10, 10, 6, 0), f: "EK139", s: "DXB-PRG", rd: naive(2026, 10, 12, 14, 5), rr: "22:10", rf: "EK140", rs: "PRG-DXB" };
-  const KWI = { t: dubai(2026, 10, 14, 5, 30), f: "EK857", s: "DXB-KWI", rd: naive(2026, 10, 14, 9, 45), rr: "12:30", rf: "EK858", rs: "KWI-DXB", tn: true };
   p = await phone(b, "Europe/Prague", "2026-11-09T08:00:00Z", [PRG, KWI]);
-  ok(await card(p, "EK139").locator(".rt").count() === 0, "layover: no return section before e-gate");
+  ok(await card(p, "EK139").locator(".rt").count() === 0, "layover: no return section before report");
   ok(await card(p, "EK857").locator(".rt").count() === 0, "turnaround: no return section");
-  ok(/Next wake-up/.test(await countdown(p)), "Dubai countdown before departure: " + await countdown(p));
-  await at(p, "2026-11-10T01:59:00Z"); ok(await card(p, "EK139").locator(".rt").count() === 0, "layover: still hidden 1 min before e-gate");
-  await at(p, "2026-11-10T02:00:00Z"); ok(await card(p, "EK139").locator(".rt").count() === 1, "layover: return section appears at e-gate by itself");
-  ok(/Bus leaves/.test(await countdown(p)) || /Next wake-up/.test(await countdown(p)), "countdown after e-gate: " + await countdown(p));
+  ok(/Next wake-up/.test(await countdown(p)), "countdown before report: " + await countdown(p));
+  await at(p, "2026-11-10T01:59:00Z"); ok(await card(p, "EK139").locator(".rt").count() === 0, "layover: still hidden 1 min before report");
+  await at(p, "2026-11-10T02:00:00Z"); ok(await card(p, "EK139").locator(".rt").count() === 1, "layover: return section appears at report by itself");
+  ok(/Next wake-up/.test(await countdown(p)), "countdown after report: " + await countdown(p));
   await at(p, "2026-11-11T19:00:00Z");
   await card(p, "EK139").locator(".pki").type("1210"); await card(p, "EK139").locator("[data-ps]").click();
   ok((await p.evaluate(() => duties.find(d => d.f === "EK139").pk)) === naive(2026, 10, 12, 12, 10), "pickup Thu 12 Nov 12:10 set");
@@ -167,18 +152,20 @@ let base;
   await at(p, "2026-11-12T11:00:00Z"); ok(/Hotel pickup \| Thu 12 Nov · 12:10 local \| 0:10:00/.test(noComma(await countdown(p))) && await colour(p) === "var(--r)", "12:00: hotel pickup in 0:10:00, red");
   await at(p, "2026-11-12T14:09:00Z"); ok(await card(p, "EK139").count() === 1, "card still there 2h59 after pickup");
   await at(p, "2026-11-12T14:11:00Z"); ok(await card(p, "EK139").count() === 0, "card removed 3h after pickup");
-  await at(p, "2026-11-14T02:29:00Z"); ok(await card(p, "EK857").count() === 1, "turnaround card still there 59 min after e-gate");
-  await at(p, "2026-11-14T02:31:00Z"); ok(await card(p, "EK857").count() === 0, "turnaround card removed 1h after e-gate");
+  await at(p, "2026-11-14T02:29:00Z"); ok(await card(p, "EK857").count() === 1, "turnaround card still there 59 min after report");
+  await at(p, "2026-11-14T02:31:00Z"); ok(await card(p, "EK857").count() === 0, "turnaround card removed 1h after report");
   ok(p.errs.length === 0, "no page errors (" + p.errs.join("; ") + ")");
   await p.context().close();
+  })());
 
+  S.push((async () => { let p, r;
   console.log("\n== Widget: what Update widget sends, and what each widget shows (Prague)");
   p = await phone(b, "Europe/Prague", "2026-11-11T19:00:00Z",
-    [{ ...PRG, pk: naive(2026, 10, 12, 12, 10) }, { t: dubai(2026, 10, 16, 6, 0), f: "EK003", s: "DXB-LHR" }]);
+    [{ ...PRG, pk: naive(2026, 10, 12, 12, 10) }, { t: lis(2026, 10, 16, 5, 0), f: "EK003", s: "LIS-LHR" }]);
   r = await tapLink(p, "#wg", "scriptable"); p = r.page;
   ok(r.url.startsWith("scriptable:///run/WakeUp?d="), "Update widget opens scriptable:///run/WakeUp?d=<json>");
   const payload = decodeURIComponent(r.url.split("d=")[1]), L = JSON.parse(payload);
-  ok(L.some(x => x.k === "r" && x.ws === "10:50" && x.ls === "11:50" && x.bs === "12:10" && x.np === naive(2026, 10, 12, 12, 10)) && L.some(x => !x.k && x.f === "EK003" && x.ws === "03:51"), "payload has the hotel pickup (wall clock) and the next Dubai duty");
+  ok(L.some(x => x.k === "r" && x.ws === "10:50" && x.ls === "11:50" && x.bs === "12:10" && x.np === naive(2026, 10, 12, 12, 10)) && L.some(x => !x.k && x.f === "EK003" && x.w === lis(2026, 10, 16, 3, 0)), "payload has the hotel pickup (wall clock) and the next report");
   await p.context().close();
   const pf = path.join(os.tmpdir(), "wakeup-payload-" + process.pid + ".json"); fs.writeFileSync(pf, payload);
   const W = JSON.parse(execFileSync(process.execPath, [path.join(__dirname, "widget-run.cjs"), WIDGET, pf,
@@ -188,15 +175,51 @@ let base;
   ok(w("2026-11-11T19:00:00Z", "accessoryCircular") === "14 hours" && /^NEXT WAKE-UP EK140 TIMER 14:50:00 Wake up 10:50 Leave room 11:50 Pickup 12:10$/.test(w("2026-11-11T19:00:00Z", "systemSmall")), "evening before: round '14 hours', small shows hotel timeline");
   ok(/^LEAVE ROOM .* TIMER 0:50:00/.test(w("2026-11-12T10:00:00Z", "systemSmall")) && w("2026-11-12T10:00:00Z", "accessoryCircular") === "50 min", "11:00, after wake-up: LEAVE ROOM 0:50:00, round '50 min'");
   ok(/^PICKUP .* TIMER 0:15:00/.test(w("2026-11-12T10:55:00Z", "systemSmall")) && w("2026-11-12T10:55:00Z", "accessoryInline").startsWith("🚐 Pickup 12:10"), "11:55, after leave room: PICKUP 0:15:00");
-  ok(/^NEXT WAKE-UP .*Wake up 03:51 Leave home 04:51 Bus 05:01 E-gate 06:00$/.test(w("2026-11-12T11:30:00Z", "systemSmall")) && w("2026-11-12T11:30:00Z", "accessoryCircular") === "3 days", "after pickup: next Dubai duty, round '3 days' (rounded down)");
+  ok(/^NEXT WAKE-UP .*Wake up 04:00 Leave home 05:00 Taxi 05:10 Report 06:00$/.test(w("2026-11-12T11:30:00Z", "systemSmall")) && w("2026-11-12T11:30:00Z", "accessoryCircular") === "3 days", "after pickup: next report, round '3 days' (rounded down)");
+  })());
 
+  S.push((async () => { let p, r;
+  console.log("\n== Drive to the airport (TomTom mocked)");
+  const drive = async (tz, geo, o = {}) => {
+    const c = await b.newContext({ ...devices["iPhone 13"], timezoneId: tz, serviceWorkers: "block", ...(geo ? { geolocation: { latitude: geo[0], longitude: geo[1] }, permissions: ["geolocation"] } : {}) });
+    const calls = []; await c.route(/api\.tomtom\.com/, q => { const u = q.request().url(); calls.push(u);
+      if (!/calculateRoute/.test(u)) return q.fulfill({ status: 404 });
+      if (o.status) return q.fulfill({ status: o.status, body: "{}", headers: { "access-control-allow-origin": "*" } });
+      const sec = /arriveAt/.test(u) ? o.later || 1500 : o.sec || 1500;
+      q.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ routes: [{ summary: { lengthInMeters: 8000, travelTimeInSeconds: sec, trafficDelayInSeconds: 300 }, legs: [{ points: [[38.7139, -9.1394], [38.73, -9.145], [38.75, -9.14], [38.76837, -9.1291]].map(([latitude, longitude]) => ({ latitude, longitude })) }], sections: [{ sectionType: "TRAFFIC", startPointIndex: 1, endPointIndex: 2, magnitudeOfDelay: 3 }] }] }) }) });
+    const p = await c.newPage(); p.errs = []; p.calls = calls; p.on("pageerror", e => p.errs.push(e.message)); await p.goto(base);
+    await p.evaluate(o => { if (o.key !== false) localStorage.setItem("contrail.ttkey", "k".repeat(32)); if (!o.fresh) localStorage.setItem("wkloc", "1"); if (o.rep) localStorage.setItem("wkduties", JSON.stringify([{ t: Date.now() + o.rep * 6e4 }])) }, o);
+    calls.length = 0; await p.reload(); await p.waitForTimeout(900); return p };
+  const txt = p => p.locator("#drive").innerText().then(t => t.replace(/\s+/g, " "));
+  p = await drive("Europe/Lisbon", [38.7139, -9.1394], { rep: 300 }); let D = await txt(p);
+  ok(/^© TomTom 25min to Terminal 1 departures arrive \d\d:\d\d \+5 min traffic Taxi by \d\d:\d\d for your/.test(D), "25 min, arrival, traffic and taxi time: " + D);
+  ok(/Bolt €9–14 Uber €10–15 Waze 8\.0 km/.test(D), "estimated prices in line with published 8 km fares: " + D);
+  ok(await p.evaluate(() => { const t = Drive.r.by; return t.taxi === Math.floor((plan(t.t).arr - 1500e3) / 6e4) * 6e4 }) && await p.locator(".dby.late").count() === 1, "25 min ride: taxi 5 min earlier than usual, highlighted");
+  ok(p.calls.some(u => /calculateRoute\/38\.71390,-9\.13940:38\.76837,-9\.1291\//.test(u)) && p.calls.some(u => /tile\/sat\/main/.test(u)) && p.calls.some(u => /flow\/relative0-dark/.test(u)), "route, satellite and traffic asked from TomTom");
+  for (const [a, want] of [["uber", /^uber:\/\/\?action=setPickup&pickup=my_location&dropoff%5Blatitude%5D=38\.76837&dropoff%5Blongitude%5D=-9\.1291/], ["bolt", /^taxify:\/\/action\/bookaride\?pickup=my_location&dropoff_latitude=38\.76837&dropoff_longitude=-9\.1291/], ["waze", /^waze:\/\/\?ll=38\.76837,-9\.1291&navigate=yes$/]])
+    ok(want.test(await p.evaluate(a => Drive.link(a), a)), a + " opens with the route");
+  ok(p.errs.length === 0, "no page errors (" + p.errs.join("; ") + ")"); await p.context().close();
+  for (const [n, g] of [["Badajoz", [38.878, -6.97]], ["Vigo", [42.24, -8.72]], ["Ayamonte", [37.21, -7.40]], ["Dubai", [25.2, 55.27]], ["Funchal", [32.65, -16.91]]]) {
+    p = await drive("Europe/Lisbon", g); ok(await p.locator("#drive").isHidden() && p.calls.length === 0, "hidden in " + n + ", nothing sent"); await p.context().close() }
+  const inP = async (n, g) => ok(await p.evaluate(g => inPT(g[1], g[0]), g), n + " counts as Portugal");
+  p = await drive("Europe/Lisbon", [38.7, -9.42], { key: false }); D = await txt(p);
+  for (const [n, g] of [["Cabo da Roca", [38.78, -9.5]], ["Porto", [41.15, -8.61]], ["Sagres", [37.0, -8.94]], ["Faro", [37.02, -7.93]], ["Bragança", [41.8, -6.75]], ["Elvas", [38.88, -7.16]], ["Caminha", [41.87, -8.84]]]) await inP(n, g);
+  ok(/Add key in Settings/.test(D) && /Bolt €/.test(D) && p.calls.length === 0, "no key: asks for one, app buttons still work: " + D); await p.context().close();
+  p = await drive("Europe/Lisbon", null, { fresh: true }); ok(/Use my location/.test(await txt(p)), "first time: asks with a button, not a surprise prompt"); await p.context().close();
+  p = await drive("Asia/Bangkok", null, { fresh: true }); ok(await p.locator("#drive").isHidden(), "first time abroad: nothing shown"); await p.context().close();
+  p = await drive("Europe/Lisbon", [38.7139, -9.1394], { status: 403 }); ok(/didn't accept the key/.test(await txt(p)), "a refused key is explained"); await p.context().close();
+  })());
+
+  S.push((async () => { let p, r;
   console.log("\n== Offline");
-  p = await phone(b, "Asia/Dubai", "2026-11-01T08:00:00Z", [{ t: dubai(2026, 10, 5, 12, 40), f: "EK001" }]);
+  p = await phone(b, "Europe/Lisbon", "2026-11-01T08:00:00Z", [{ t: lis(2026, 10, 5, 12, 40), f: "EK001" }]);
   await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForTimeout(500);
   await p.context().setOffline(true); await p.reload();
   ok((await p.textContent("h1")) === "Wake Up" && await card(p, "EK001").count() === 1, "opens offline from the saved copy, with saved duties");
   await p.context().close();
+  })());
 
+  await Promise.all(S);
   await b.close(); server.close();
   console.log(`\n${passes} passed, ${fails} failed`); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); server.close(); process.exit(1) });
