@@ -88,7 +88,6 @@ details.card[open]>summary::after{transform:rotate(-135deg);margin-bottom:-2px}
 .dgo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}
 .dgo button{background:var(--card2);color:var(--ink);padding:9px 4px;font:600 15px/1.25 var(--sans)}.dgo small{display:block;font-size:13px;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
 .dnote{font-size:12px;color:var(--mute);padding:0 16px 12px;margin:-2px 0 0}
-.dby{padding:12px 16px 0;font-size:14px;font-weight:600}.dby.late{color:var(--warn)}
 /* return leg: same card, under a separator */
 .ob.done{opacity:.45}
 .sep{border:0;border-top:1.5px dashed var(--line);margin:16px 0 14px}
@@ -113,9 +112,9 @@ html.emb #sc{padding:0}html.emb #sb{display:none}html.emb main{max-width:720px;p
 </div></details>
 <details class="card"><summary>Details</summary><div class="dtx">
   <p>Reports come from the rosters you add to Contrail: every duty leaving your home base, and every layover on the way back. When a roster has no report time, it's worked out from the departure and marked estimated.</p>
-  <p>Wake up 2 hours before report: 1 hour to get ready, then 1 hour for the trip. Allow 10 min to get down to the taxi, and arrive 30 min before report.</p>
+  <p>Counted back from report: arrive 30 min before, 1 hour for the ride, 10 min to call the taxi and go down, 1 hour to get ready. That makes wake-up 2h40 before report.</p>
   <p>All times follow this device's clock and time zone.</p>
-  <p>Drive: shown while you're in mainland Portugal. The time counts live traffic to Terminal 1 departures and updates every 3 minutes; tap the map to update it now. Uber and Bolt prices are estimates from typical Lisbon fares at normal demand. The apps show the real price.</p>
+  <p>Map: just for a glance, it never changes your times. Shown while you're in mainland Portugal. The time counts live traffic to Terminal 1 departures and updates every 3 minutes; tap the map to update it now. Uber and Bolt prices are estimates from typical Lisbon fares at normal demand. The apps show the real price.</p>
   <p>Alarms: tap the clock next to the wake-up time to add both alarms through your "E-Gate Alarm" shortcut. Clock alarms have no date, so add them within 24 hours of waking up. Tap again to mark as not added.</p>
   <p>Hotel pickup: under each flight, set the pickup time at the outstation. Wake-up is 1h20 before pickup, leave room 20 min before. If the pickup moves, tap Change pickup, then re-add the alarms.</p>
   <p>Widget: install the free Scriptable app, create a script named WakeUp and paste in the widget script (copy it below). Add a Scriptable widget and choose WakeUp. Tap Update widget after each roster or change.</p>
@@ -123,15 +122,16 @@ html.emb #sc{padding:0}html.emb #sb{display:none}html.emb main{max-width:720px;p
   <p>Map: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">OpenStreetMap contributors</a>, © OpenMapTiles, OpenFreeMap. Routes and traffic: © TomTom.</p>
 </div></details>
 <div class="foot"><button class="ghost" id="wg">Update widget</button></div>
-<p class="hint">Data stays on this device.<br>v2.1</p>
+<p class="hint">Data stays on this device.<br>v2.2</p>
 </main></div><div id="sb"></div>
 <script>
 // Inside Contrail (shown in its Wake Up tab), Contrail draws the page around this one and keeps it offline.
 // Links to Shortcuts and Scriptable are opened from Contrail's window: iOS doesn't open apps from a frame.
 const EMB=(()=>{try{return window.top!==window}catch(e){return true}})();if(EMB)document.documentElement.classList.add("emb");
 const openApp=u=>{try{(EMB?window.top:window).location.href=u}catch(e){location.href=u}};
-// Home reports: wake 2 h before; an hour to get ready, 10 min down to the taxi, at the terminal 30 min before.
-const WAKE=120,LEAVE=60,DOWN=10,EARLY=30,RIDE=LEAVE-DOWN-EARLY,SHORTCUT="E-Gate Alarm",MIN=6e4;
+// Home reports, counted back from the report time, always the same: at the terminal 30 min before, an hour's ride,
+// 10 min to call the taxi and go down, an hour to get ready. The drive card never changes any of it.
+const EARLY=30,TAXI=EARLY+60,LEAVE=TAXI+10,WAKE=LEAVE+60,SHORTCUT="E-Gate Alarm",MIN=6e4;
 const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,"0"),esc=s=>String(s??"").replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
 // Everything is shown and typed in the device's own time zone.
 const wall=(y,m,d,h=0,mi=0)=>new Date(y,m,d,h,mi).getTime(),W=ms=>new Date(+ms);
@@ -148,6 +148,8 @@ const DUTY={t:0,k:"",lo:false,est:false,f:"",s:"",a:false,ac:false,pk:0,ra:false
 try{duties=(JSON.parse(localStorage.getItem("wkduties")||"[]")).map(d=>({...DUTY,...d})).filter(d=>d.t)}catch(e){}
 try{sent=JSON.parse(localStorage.getItem("wksent")||"[]")}catch(e){}
 const save=()=>{try{localStorage.setItem("wkduties",JSON.stringify(duties))}catch(e){}};
+// Alarms added under earlier timings no longer match: ask for new ones, once per change of RULE.
+const RULE="2h40";try{if(localStorage.getItem("wkrule")!==RULE){duties.forEach(d=>{if(d.a){d.a=false;d.ac=true}});if(duties.length)save();localStorage.setItem("wkrule",RULE)}}catch(e){}
 function addDuty(t){if(!duties.some(d=>d.t===t))duties.push({...DUTY,t})}
 // Contrail hands over the duties in its rosters. Pickups and alarm marks stay with their duty; a report that moved
 // asks for new alarms; duties no longer on the roster go. Manual ones stay unless the roster now has the same report.
@@ -186,7 +188,7 @@ let editing=null;const pday={};
    guessed from the departure date alone, which put after-midnight flights' pickups a day late. */
 function pickAt(d,h,m){if(!d.rd){const x=N(pday[d.t]);return nv(x.getUTCFullYear(),x.getUTCMonth(),x.getUTCDate(),h,m)}
   const r=N(d.rd);let c=nv(r.getUTCFullYear(),r.getUTCMonth(),r.getUTCDate(),h,m);if(c>=d.rd)c-=864e5;return c}
-const plan=t=>({wake:t-WAKE*MIN,leave:t-LEAVE*MIN,taxi:t-(LEAVE-DOWN)*MIN,arr:t-EARLY*MIN});
+const plan=t=>({wake:t-WAKE*MIN,leave:t-LEAVE*MIN,taxi:t-TAXI*MIN,arr:t-EARLY*MIN});
 let cur=day0(Date.now());
 const showDate=()=>{$("dd").textContent=dl(cur)};
 const step=n=>{const w=W(cur);cur=wall(w.getFullYear(),w.getMonth(),w.getDate()+n);showDate()};
@@ -199,14 +201,14 @@ function render(){
   $("list").innerHTML=L.length?L.map((d,i)=>{
     const t=d.t,p=plan(t),df=x=>day0(x)!==day0(t)?" ("+dl(x)+")":"";
     return`<div class="card duty">${d.lo?"":`<div class="ob${now>p.taxi?" done":""}" data-dep="${p.taxi}"><div class="head"><span class="day">${dl(t)}${d.f?" · "+esc(d.f):""}${d.s?` <span class="sct">${esc(d.s)}</span>`:""}</span>${i===nxt?'<span class="tag">Next</span>':""}</div>
-    <div class="wake"><b>${hm(p.wake)}</b><span>wake up${df(p.wake)}</span><button class="al ${d.a?"on":""}" data-al="a:${t}" aria-label="${d.a?"Alarms added":"Add wake-up and leave-home alarms"}" aria-pressed="${d.a}">${CLOCK}</button></div>
+    <div class="wake"><b>${hm(p.wake)}</b><span>wake up${df(p.wake)}</span><button class="al ${d.a?"on":""}" data-al="a:${t}" aria-label="${d.a?"Alarms added":"Add wake-up and taxi alarms"}" aria-pressed="${d.a}">${CLOCK}</button></div>
     <div class="steps">
-      <div class="step"><span>Leave home</span><b>${hm(p.leave)}</b></div>
+      <div class="step"><span>Call taxi and go down</span><b>${hm(p.leave)}</b></div>
       <div class="step k"><span>Taxi</span><b>${hm(p.taxi)}</b></div>
       <div class="step"><span>Arrive Terminal 1</span><b>${hm(p.arr)}</b></div>
       <div class="step k"><span>Report${d.est?" (estimated)":""}</span><b>${hm(t)}</b></div>
     </div>
-    ${d.ac?`<div class="warn">Report time changed. Delete the old alarms in Clock, then tap the clock to add the new ones.</div>`:""}</div>`}
+    ${d.ac?`<div class="warn">Times changed. Delete the old alarms in Clock, then tap the clock to add the new ones.</div>`:""}</div>`}
     ${retHtml(d)}
     ${(()=>{const l=d.pk&&retShown(d)?editing===t?`<button class="ghost fl" data-pc="${t}">Cancel</button>`:`<button class="ghost fl" data-pe="${t}">Change pickup</button>`:"",r=d.k?"":`<button class="ghost" data-x="${t}">Remove</button>`;return l||r?`<div class="foot">${l||"<span></span>"}${r}</div>`:""})()}</div>`}).join("")
   :'<div class="card empty">No reports yet. They appear here when you add a roster in Contrail.</div>';
@@ -272,7 +274,7 @@ function tick(){
   el.hidden=false;const ms=n.t-now,s=Math.floor(ms/1000),hr=ms/36e5,m=ms/6e4,dd=Math.floor(s/86400),hh=Math.floor(s%86400/3600);
   const c=n.k==="w"||n.k==="rw"?(hr<=4?"var(--r)":hr<=12?"var(--y)":hr<=24?"var(--g)":"var(--mute)"):(m<=15?"var(--r)":m<=30?"var(--y)":"var(--g)");
   $("tt").textContent=(dd?dd+"d "+pad(hh):hh)+":"+pad(Math.floor(s%3600/60))+":"+pad(s%60);
-  $("tl").textContent=n.k==="w"||n.k==="rw"?"Next wake-up":n.k==="lr"?"Leave room":n.k==="p"?"Hotel pickup":n.k==="l"?"Leave home":"Taxi";
+  $("tl").textContent=n.k==="w"||n.k==="rw"?"Next wake-up":n.k==="lr"?"Leave room":n.k==="p"?"Hotel pickup":n.k==="l"?"Call taxi":"Taxi";
   $("tw").textContent=n.k==="w"||n.k==="l"||n.k==="b"?dl(n.t)+" · "+hm(n.t):ldl(n.n)+" · "+lhm(n.n)+" local";
   $("tt").style.color=c;el.style.borderColor=c;document.documentElement.style.setProperty("--sbc",c);
 }
@@ -295,7 +297,7 @@ $("list").onclick=e=>{
       if(k==="ra"){const q=rplan(d);if(!q)return;
         // Local wall-clock times, with AM/PM, so Clock sets them exactly as shown on the card.
         txt=lampm(q.w)+"|Wake up (pickup "+lhm(d.pk)+")\n"+lampm(q.l)+"|Leave room (pickup "+lhm(d.pk)+")";d.rc=false}
-      else{const p=plan(d.t);txt=ampm(p.wake)+"|Wake up (report "+hm(d.t)+")\n"+ampm(p.leave)+"|Leave home (taxi "+hm(p.taxi)+")";d.ac=false}
+      else{const p=plan(d.t);txt=ampm(p.wake)+"|Wake up (report "+hm(d.t)+")\n"+ampm(p.leave)+"|Call taxi and go down (taxi "+hm(p.taxi)+")";d.ac=false}
       d[k]=true;openApp("shortcuts://run-shortcut?name="+encodeURIComponent(SHORTCUT)+"&input=text&text="+encodeURIComponent(txt))}
     save();render()}
   else if(rm){if(duties.find(d=>d.t===+rm.dataset.x)?.pk&&!confirm("Remove this duty and its hotel pickup?"))return;duties=duties.filter(d=>d.t!==+rm.dataset.x);save();render();tick()}
@@ -393,20 +395,16 @@ const Drive={on:false,pos:null,r:null,at:0,busy:false,err:"",box:$("drive"),
  async route(){const x=await this.get("&sectionType=traffic&computeTravelTimeFor=all"),s=x.summary;
   const out={sec:s.travelTimeInSeconds,delay:s.trafficDelayInSeconds||0,km:s.lengthInMeters/1000,pts:x.legs.flatMap(l=>l.points.map(p=>[p.longitude,p.latitude])),
    jam:(x.sections||[]).filter(k=>k.sectionType==="TRAFFIC"&&k.endPointIndex>k.startPointIndex).map(k=>[k.startPointIndex,k.endPointIndex,k.magnitudeOfDelay])};
-  // the next report in the coming 12 hours: when to take the taxi to be there 30 min before
-  const now=Date.now(),d=duties.filter(d=>!d.lo&&plan(d.t).arr>now&&d.t-now<12*36e5).sort((a,b)=>a.t-b.t)[0];
-  if(d)try{const y=await this.get("&arriveAt="+encodeURIComponent(new Date(plan(d.t).arr).toISOString().slice(0,19)+"Z"));out.by={t:d.t,taxi:Math.floor((plan(d.t).arr-y.summary.travelTimeInSeconds*1000)/MIN)*MIN}}catch(e){}
   return out},
  // rough distance by road when there is no live route
  rough(){const a=this.pos,k=Math.PI/180,x=(a.lon-T1.lon)*Math.cos(T1.lat*k),y=a.lat-T1.lat,km=Math.hypot(x,y)*111.2*1.35;return{km,min:km/(km>40?80:km>15?50:28)*60}},
- draw(){const r=this.r,q=r?{km:r.km,min:r.sec/60}:this.rough(),k=this.key(),pend=r&&r.by;
+ draw(){const r=this.r,q=r?{km:r.km,min:r.sec/60}:this.rough(),k=this.key();
   const go=(a,n,s)=>`<button data-go="${a}">${n}<small>${s}</small></button>`;
   this.box.hidden=false;
   const m=r?Math.max(1,Math.round(r.sec/60)):0,h=Math.floor(m/60),dm=Math.round(r?r.delay/60:0);
   this.box.innerHTML=(r?`<div class="dmap" role="button" tabindex="0" aria-label="${m} minutes to Lisbon Airport Terminal 1. Update"><div id="dtl"></div>
     <div class="dov"><div><b>${h?h+"<small>h</small> "+pad(m%60):m}<small>min</small></b><span>to Terminal 1 departures</span></div><div class="r"><span>arrive ${hm(Date.now()+r.sec*1000)}</span><span>${dm>0?"+"+dm+" min traffic":"no delays"}</span></div></div></div>`
    :`<div class="dtxt"><b>Terminal 1 departures</b><span>${this.err?esc(this.err):k?"":"Add your free TomTom key for the map and live traffic."}</span>${k?this.err?"<button data-re>Try again</button>":"":"<button data-key>Add key in Settings</button>"}</div>`)
-   +(pend?`<div class="dby${pend.taxi<plan(pend.t).taxi?" late":""}">${pend.taxi<=Date.now()?"Leave now":"Taxi by "+hm(pend.taxi)} for your ${hm(pend.t)} report</div>`:"")
    +`<div class="dgo">${go("bolt","Bolt",fare("bolt",q.km,q.min))}${go("uber","Uber",fare("uber",q.km,q.min))}${go("waze","Waze",r?(q.km<10?q.km.toFixed(1):Math.round(q.km))+" km":"Navigate")}</div><p class="dnote">Estimated prices at normal demand</p>`;
   if(r)this.map(r)},
  map(r){const el=$("dtl"),w=el.parentElement.clientWidth,h=el.parentElement.clientHeight;if(!w)return;

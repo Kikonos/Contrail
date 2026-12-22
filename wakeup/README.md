@@ -4,7 +4,7 @@ This page is shown in Contrail's **Wake Up** tab, in a frame that grows with it.
 
 **Version 2.0 (22 Dec 2026)** replaced the Emirates planner. The owner lifted the old merge brief's rules: no e-gates, Dubai time, staff buses or roster upload any more.
 
-- **Reports:** Contrail calls `wakeSync(list)` with the duties from its rosters (`WakeTab.list()` in `../index.html`). Wake up is report − 2h, leave home − 1h, taxi − 50 min, Terminal 1 − 30 min.
+- **Reports:** Contrail calls `wakeSync(list)` with the duties from its rosters (`WakeTab.list()` in `../index.html`). Counted back from the report: Terminal 1 − 30 min, taxi − 1h30, call the taxi and go down − 1h40, wake up − 2h40. Fixed: the drive card is only for show and must never change these.
 - **Time zone:** everything is shown and typed in the device's own time zone. Reports are stored as moments, hotel pickups as wall-clock times.
 - **Hotel pickups:** unchanged. Wake-up is 1h20 before, leave room 20 min before, and the pickup falls in the 24 hours before the flight.
 - **Alarms:** `shortcuts://run-shortcut?name=E-Gate Alarm`, text `h:mm AM|label` per line. The shortcut on the owner's phone keeps that name.
