@@ -114,7 +114,7 @@ html.emb #sc{padding:0}html.emb #sb{display:none}html.emb main{max-width:720px;p
   <p>Reports come from the rosters you add to Contrail: every duty leaving your home base, and every layover on the way back. When a roster has no report time, it's worked out from the departure and marked estimated.</p>
   <p>Counted back from report: arrive 30 min before, 1 hour for the ride, 10 min to call the taxi and go down, 1 hour to get ready. That makes wake-up 2h40 before report.</p>
   <p>All times follow this device's clock and time zone.</p>
-  <p>Map: just for a glance, it never changes your times. Shown while you're in mainland Portugal. The time counts live traffic to Terminal 1 departures and updates every 3 minutes; tap the map to update it now. Uber and Bolt prices are estimates from typical Lisbon fares at normal demand. The apps show the real price.</p>
+  <p>Map: just for a glance, it never changes your times. Shown while you're in mainland Portugal. The time counts live traffic to Terminal 1 departures and updates every 3 minutes; tap the map to update it now. Uber and Bolt prices are estimates: from real receipts for rides of about 30 km, before discounts and by time of day, and from typical Lisbon fares for shorter ones. The apps show the real price.</p>
   <p>Alarms: tap the clock next to the wake-up time to add both alarms through your "E-Gate Alarm" shortcut. Clock alarms have no date, so add them within 24 hours of waking up. Tap again to mark as not added.</p>
   <p>Hotel pickup: under each flight, set the pickup time at the outstation. Wake-up is 1h20 before pickup, leave room 20 min before. If the pickup moves, tap Change pickup, then re-add the alarms.</p>
   <p>Widget: install the free Scriptable app, create a script named WakeUp and paste in the widget script (copy it below). Add a Scriptable widget and choose WakeUp. Tap Update widget after each roster or change.</p>
@@ -122,7 +122,7 @@ html.emb #sc{padding:0}html.emb #sb{display:none}html.emb main{max-width:720px;p
   <p>Map: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">OpenStreetMap contributors</a>, © OpenMapTiles, OpenFreeMap. Routes and traffic: © TomTom.</p>
 </div></details>
 <div class="foot"><button class="ghost" id="wg">Update widget</button></div>
-<p class="hint">Data stays on this device.<br>v2.2</p>
+<p class="hint">Data stays on this device.<br>v2.3</p>
 </main></div><div id="sb"></div>
 <script>
 // Inside Contrail (shown in its Wake Up tab), Contrail draws the page around this one and keeps it offline.
@@ -317,14 +317,21 @@ $("cps").onclick=async()=>{const b=$("cps"),done=t=>{b.textContent=t;setTimeout(
   catch(e){done("Couldn't copy. Open scriptable/WakeUp.js instead.")}};
 /* The drive to the work drop-off at Lisbon Airport (Kiss & Fly by Terminal 1 departures, the owner's own Waze pin): live traffic and driving time from TomTom,
    with the owner's own key (saved by Contrail's Settings on this device), on a map drawn here from OpenStreetMap data. Only while in mainland Portugal.
-   Neither Uber nor Bolt gives apps like this their prices, so those are estimates from typical Lisbon fares. */
+   Neither Uber nor Bolt gives apps like this their prices, so those are estimates from receipts and typical Lisbon fares. */
 const T1={lat:38.76837,lon:-9.1291},EVERY=3*MIN,
  // the Spanish border (Natural Earth, simplified), closed far out at sea so the whole coast counts
  PT="-8.75,41.97 -8.67,42 -8.63,42.05 -8.35,42.1 -8.22,42.15 -8.2,42.07 -8.14,42.07 -8.09,42.04 -8.23,41.9 -8.22,41.87 -8.18,41.85 -8.18,41.81 -8.05,41.82 -7.99,41.86 -7.94,41.87 -7.91,41.91 -7.9,41.86 -7.72,41.9 -7.61,41.87 -7.62,41.83 -7.61,41.82 -7.55,41.83 -7.51,41.87 -7.47,41.85 -7.44,41.81 -7.39,41.84 -7.22,41.88 -7.2,41.9 -7.2,41.96 -7.16,41.99 -7.05,41.94 -6.99,41.97 -6.95,41.94 -6.86,41.94 -6.82,41.98 -6.73,41.93 -6.62,41.94 -6.61,41.96 -6.57,41.94 -6.58,41.88 -6.53,41.87 -6.58,41.74 -6.54,41.66 -6.46,41.68 -6.37,41.66 -6.27,41.63 -6.2,41.57 -6.28,41.5 -6.32,41.41 -6.38,41.4 -6.38,41.38 -6.5,41.29 -6.65,41.27 -6.76,41.16 -6.77,41.11 -6.82,41.05 -6.91,41.06 -6.94,41.02 -6.82,40.86 -6.84,40.84 -6.84,40.74 -6.81,40.65 -6.85,40.57 -6.81,40.51 -6.86,40.44 -6.85,40.41 -6.8,40.36 -6.87,40.3 -6.88,40.26 -7.01,40.23 -7.04,40.18 -7.03,40.13 -6.96,40.1 -6.88,40.01 -6.93,39.86 -7,39.8 -7.02,39.69 -7.56,39.68 -7.47,39.55 -7.31,39.46 -7.33,39.34 -7.25,39.27 -7.26,39.21 -7.17,39.17 -7.16,39.1 -7.07,39.11 -7.01,39.1 -6.98,39.02 -7.07,38.91 -7.06,38.85 -7.15,38.82 -7.27,38.73 -7.29,38.64 -7.27,38.62 -7.36,38.45 -7.17,38.27 -7.1,38.17 -6.95,38.2 -7.03,38.02 -7.12,38.04 -7.16,38 -7.27,37.98 -7.31,37.85 -7.44,37.73 -7.47,37.64 -7.52,37.6 -7.53,37.56 -7.47,37.48 -7.41,37.19 -7.38,36.7 -10,36.7 -10,41.87 -8.95,41.86".split(" ").map(p=>p.split(",").map(Number));
 const inPT=(lon,lat)=>{let c=false;for(let i=0,j=PT.length-1;i<PT.length;j=i++){const[a,b]=PT[i],[x,y]=PT[j];if(b>lat!==y>lat&&lon<(x-a)*(lat-b)/(y-b)+a)c=!c}return c};
 // typical 2026 fares: start, per km, per minute, minimum; low and high. High adds a quarter for fees and mild demand.
 const FARE={bolt:[[1.1,.65,.12,3.8],[1.2,.8,.15,4.2]],uber:[[1.2,.7,.13,4],[1.3,.85,.16,4.5]]};
-const fare=(w,km,min)=>{const[l,h]=FARE[w].map(r=>Math.max(r[3],r[0]+r[1]*km+r[2]*min)),a=Math.round(l),b=Math.max(a+1,Math.round(h*1.25));return"€"+a+"–"+b};
+// Rides of about 30 km, from 43 real receipts before discounts: what most of them cost at night (0–6), by day and in the evening (17–21:30).
+// Up to 8 km the city formula above holds; in between the two are blended, and past 36 km each km adds a little.
+const LONG={from:26,to:36,bolt:[[18,21],[21,25],[22,29]],uber:[[23,27],[24,26],[24,30]],km:.6};
+const lisbonHour=()=>{const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Lisbon",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date()).split(":");return+p[0]+p[1]/60};
+const fareLong=km=>km>=LONG.from&&km<=LONG.to;
+const fare=(w,km,min)=>{const city=(k,m)=>FARE[w].map((r,i)=>Math.max(r[3],r[0]+r[1]*k+r[2]*m)*(i?1.25:1)),h=lisbonHour(),L=LONG[w][h<6?0:h>=17&&h<21.5?2:1];
+ let v;if(km<=8)v=city(km,min);else if(km>=LONG.from)v=L.map(x=>x+Math.max(0,km-LONG.to)*LONG.km);else{const c=city(8,min*8/km),k=(km-8)/(LONG.from-8);v=c.map((x,i)=>x+(L[i]-x)*k)}
+ const a=Math.round(v[0]),b=Math.max(a+1,Math.round(v[1]));return"€"+a+"–"+b};
 /* The map under the route: roads, water and green only, no names, in Contrail's colours. Free OpenStreetMap vector
    tiles from OpenFreeMap, no key; they see which map squares are fetched, never the exact position. */
 const Base={url:null,tiles:new Map(),
@@ -405,7 +412,7 @@ const Drive={on:false,pos:null,r:null,at:0,busy:false,err:"",box:$("drive"),
   this.box.innerHTML=(r?`<div class="dmap" role="button" tabindex="0" aria-label="${m} minutes to Lisbon Airport Terminal 1. Update"><div id="dtl"></div>
     <div class="dov"><div><b>${h?h+"<small>h</small> "+pad(m%60):m}<small>min</small></b><span>to Terminal 1 departures</span></div><div class="r"><span>arrive ${hm(Date.now()+r.sec*1000)}</span><span>${dm>0?"+"+dm+" min traffic":"no delays"}</span></div></div></div>`
    :`<div class="dtxt"><b>Terminal 1 departures</b><span>${this.err?esc(this.err):k?"":"Add your free TomTom key for the map and live traffic."}</span>${k?this.err?"<button data-re>Try again</button>":"":"<button data-key>Add key in Settings</button>"}</div>`)
-   +`<div class="dgo">${go("bolt","Bolt",fare("bolt",q.km,q.min))}${go("uber","Uber",fare("uber",q.km,q.min))}${go("waze","Waze",r?(q.km<10?q.km.toFixed(1):Math.round(q.km))+" km":"Navigate")}</div><p class="dnote">Estimated prices at normal demand</p>`;
+   +`<div class="dgo">${go("bolt","Bolt",fare("bolt",q.km,q.min))}${go("uber","Uber",fare("uber",q.km,q.min))}${go("waze","Waze",r?(q.km<10?q.km.toFixed(1):Math.round(q.km))+" km":"Navigate")}</div><p class="dnote">${fareLong(q.km)?"Estimated from real rides at this time of day":"Estimated prices at normal demand"}</p>`;
   if(r)this.map(r)},
  map(r){const el=$("dtl"),w=el.parentElement.clientWidth,h=el.parentElement.clientHeight;if(!w)return;
   // Web Mercator, the route fitted between the top edge and the text at the bottom

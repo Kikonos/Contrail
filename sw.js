@@ -1,5 +1,5 @@
 // Contrail offline cache. Bump VERSION with every release so phones pick up the new app.
-const VERSION = "contrail-2.46";
+const VERSION = "contrail-2.47";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./favicon-32.png", "./airports.json", "./wakeup/index.html", "./wakeup/scriptable/WakeUp.js"];
 // libraries the app needs, saved at install so the app works offline from the start
 const LIBS = ["https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js", "https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js",
