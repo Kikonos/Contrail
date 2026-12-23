@@ -37,7 +37,7 @@ async function tapLink(p, sel, scheme) {
 const shortcutText = u => decodeURIComponent(u.split("text=")[1]);
 const card = (p, f) => p.locator(".duty").filter({ hasText: f });
 async function at(p, iso) { await p.clock.setFixedTime(new Date(iso)); await p.waitForTimeout(1100); await p.evaluate(() => tick()) }
-const countdown = p => p.$eval("#tm", e => e.hidden ? "(hidden)" : e.innerText.replace(/\n/g, " | "));
+const countdown = p => p.$eval("#tm", e => !e.getClientRects().length ? "(hidden)" : e.innerText.replace(/\n/g, " | "));
 const colour = p => p.$eval("#tt", e => e.style.color);
 const lis = (y, m, d, h, mi) => Date.UTC(y, m, d, h, mi);                // Lisbon in winter is UTC
 const naive = (y, m, d, h, mi) => Date.UTC(y, m, d, h, mi);              // phone-local wall clock, as stored
@@ -62,7 +62,7 @@ let base;
   await p.click(".man summary"); await p.fill("#eg", "0900"); await p.click("#add");
   ok(await p.evaluate(() => duties.length === 1 && hm(duties[0].t) === "09:00"), "a typed report is read in the device's time");
   r = await tapLink(p, '[data-al^="a:"]', "shortcuts"); p = r.page;
-  ok(shortcutText(r.url) === "6:20 AM|Wake up (report 09:00)\n7:20 AM|Call taxi and go down (taxi 07:30)", "alarms sent with AM/PM: " + JSON.stringify(shortcutText(r.url)));
+  ok(shortcutText(r.url) === "6:20 AM|Wake up (report 09:00)\n7:20 AM|Call taxi (taxi 07:30)", "alarms sent with AM/PM: " + JSON.stringify(shortcutText(r.url)));
   ok(r.url.startsWith("shortcuts://run-shortcut?name=E-Gate%20Alarm&input=text&text="), "alarms go to the \"E-Gate Alarm\" shortcut");
   const words = await p.evaluate(() => document.querySelector("main").innerText + document.querySelector("main").textContent);
   ok(!/dubai|e-gates?\b(?! alarm)|SAFA|EGHQ|\bbus\b|DXB|upload/i.test(words), "no Dubai, e-gate, bus or upload wording left");
@@ -86,6 +86,10 @@ let base;
   await p.evaluate(L => wakeSync(L), [A, B]);
   ok(await p.locator(".duty").count() === 2 && /Report \(estimated\)/.test(await card(p, "YU401").innerText()) && !/estimated/.test(await card(p, "YU301").innerText()), "two duties, the one without a report time marked estimated");
   ok(await p.locator("[data-x]").count() === 0, "roster duties have no Remove (they're removed in Contrail)");
+  const gone = () => p.evaluate(() => !document.getElementById("tm").getClientRects().length && !document.documentElement.style.getPropertyValue("--sbc"));
+  const was = !(await gone()); await p.evaluate(() => wakeSync([])); ok(was && await gone() && await p.locator(".duty").count() === 0, "roster removed: its countdown goes with it");
+  await p.evaluate(L => { addDuty(L); save(); render(); tick() }, lis(2026, 11, 3, 14, 0)); const man = !(await gone()); await p.locator("[data-x]").click(); ok(man && await gone(), "manual report removed: its countdown goes with it");
+  await p.evaluate(L => wakeSync(L), [A, B]); ok(!(await gone()), "and it's back with the next report");
   await p.evaluate(L => { duties[0].a = true; duties[0].pk = Date.UTC(2026, 11, 7, 17, 0); wakeSync(L) }, [{ ...A, t: A.t + 36e5 }, B]);
   ok(await p.evaluate(() => { const d = duties.find(d => d.k === "a"); return d.pk > 0 && !d.a && d.ac }) && /Times changed/.test(await card(p, "YU301").innerText()), "report moved: pickup kept, new alarms asked for");
   await p.evaluate(() => { addDuty(Date.UTC(2026, 11, 20, 9, 0)); addDuty(Date.UTC(2026, 11, 9, 6, 30)) }); await p.evaluate(L => wakeSync(L), [B]);
@@ -199,6 +203,8 @@ let base;
   ok(/Bolt €9–14 Uber €10–15 Waze 8\.0 km/.test(D), "estimated prices in line with published 8 km fares: " + D);
   const fares = await p.evaluate(() => { const at = (h, km) => { const X = Intl.DateTimeFormat.prototype, N = Object.getOwnPropertyDescriptor(X, "format"); Object.defineProperty(X, "format", { configurable: true, get: () => () => String(h).padStart(2, "0") + ":00" }); try { return fare("bolt", km, 32) + " " + fare("uber", km, 32) } finally { Object.defineProperty(X, "format", N) } }; return [at(4, 30), at(11, 30), at(19, 30), at(22, 30)].join(" | ") });
   ok(fares === "€18–21 €23–27 | €21–25 €24–26 | €22–29 €24–30 | €21–25 €24–26", "30 km rides as on the receipts, by time of day: " + fares);
+  const far = await p.evaluate(() => { const pos = Drive.pos; Drive.pos = { lat: 38.705, lon: -9.398 }; const a = [30, 43, 52].map(k => Drive.fareKm(k)); Drive.pos = pos; return a });
+  ok(far.every(k => k >= 26 && k <= 36), "a detour from the same start keeps the receipts' prices: " + far.map(Math.round));
   ok(await p.evaluate(() => { let last = 0; for (let km = 1; km < 60; km++) { const v = +fare("bolt", km, km + 4).match(/–(\d+)/)[1]; if (v < last) return false; last = v } return true }), "a longer ride never costs less");
   ok(await p.evaluate(() => { const before = JSON.stringify(plan(duties[0].t)); Drive.r.sec = 9999; Drive.draw(); render(); return JSON.stringify(plan(duties[0].t)) === before && plan(duties[0].t).taxi === duties[0].t - 90 * 6e4 }) && p.calls.filter(u => /calculateRoute/.test(u)).length === 1 && !/taxi by|report/i.test(D), "the map never changes the times, even in heavy traffic");
   ok(p.calls.some(u => /calculateRoute\/38\.71390,-9\.13940:38\.76837,-9\.1291\//.test(u)) && p.calls.some(u => /openfreemap/.test(u)) && !p.calls.some(u => /openfreemap/.test(u) && /38\.71|k{9}/.test(u)), "route asked from TomTom, map squares from OpenFreeMap without position or key");
