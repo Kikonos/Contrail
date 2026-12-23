@@ -707,7 +707,7 @@ function openFlight(id){
   <p class="small">Source: ${esc(srcN)}${tb?". Times: "+esc(tb):""}.</p>
   ${f.note?`<div class="d-note">${esc(f.note)}</div>`:""}
   <div class="d-acts">
-   <button class="btn pri sm" id="dglobe">Show on globe</button>
+   <button class="btn pri sm" id="dglobe">Show on globe</button>${f.cat!=="X"&&f.inn&&f.inn<=Date.now()?`<button class="btn sm" id="dplay">Replay</button>`:""}
    ${f.check&&!f.ok?`<button class="btn sm" id="dok">Mark as checked</button>`:""}
    <button class="btn sm" id="dedit">Edit details</button>
    <button class="btn sm" id="dshare">Share</button>
@@ -716,6 +716,7 @@ function openFlight(id){
   </div>`,el=>{
     el.querySelectorAll("#dseg button").forEach(b=>b.onclick=()=>{setOv(f.id,{c:b.dataset.c});openFlight(f.id)});
     el.querySelector("#dglobe").onclick=()=>{Sheet.close();go("globe");Globe.select(f.id,true)};
+    const dp=el.querySelector("#dplay");if(dp)dp.onclick=()=>{Sheet.close();go("globe");Globe.play(f.id)};
     const ok=el.querySelector("#dok");if(ok)ok.onclick=()=>{setOv(f.id,{ok:true});openFlight(f.id);toast("Marked as checked")};
     el.querySelector("#dedit").onclick=()=>editFlight(f.id);
     el.querySelector("#dshare").onclick=()=>shareFlight(f.id);
@@ -922,8 +923,11 @@ const Globe={
  card(){
   LiveCard.render();
   const el=document.getElementById("fc");const {live,next,last}=this.cur();const now=Date.now();
-  const T=Live.target(),lp=T&&Live.pos(T);if(lp)return this.liveCard(el,T,lp);
-  const f=live||next||last;if(!f){el.innerHTML=`<div class="fc-state">No flights yet</div><p class="small" style="margin:4px 0 8px">Restore your Contrail backup to bring in your history, or add a roster.</p><div class="fc-actions" style="margin-top:0"><button class="btn sm pri" id="fcrest">Restore backup</button><button class="btn sm" id="fcadd">Add a roster</button></div>`;el.querySelector("#fcrest").onclick=()=>go("set");el.querySelector("#fcadd").onclick=()=>go("add");return}
+  const T=Live.target(),lp=T&&Live.pos(T);el.hidden=!!this.tour;
+  // cards go an hour after landing
+  const over=f=>{const s=Live.mine(f),x=Sched.info(f);return now-(s&&s.landed?s.landedAt:+f.ldg||(x?x.arr:+f.inn))>36e5};
+  if(lp&&!(lp.est&&lp.landed&&over(T)))return this.liveCard(el,T,lp);
+  const f=live||next||(last&&!over(last)?last:null);if(!f&&last){el.hidden=true;el.innerHTML="";return}if(!f){el.innerHTML=`<div class="fc-state">No flights yet</div><p class="small" style="margin:4px 0 8px">Restore your Contrail backup to bring in your history, or add a roster.</p><div class="fc-actions" style="margin-top:0"><button class="btn sm pri" id="fcrest">Restore backup</button><button class="btn sm" id="fcadd">Add a roster</button></div>`;el.querySelector("#fcrest").onclick=()=>go("set");el.querySelector("#fcadd").onclick=()=>go("add");return}
   const tzA=tzOf(f.dep),tzB=tzOf(f.arr);let state,prog=0,meta;
   const x=Sched.info(f),late=x&&x.late>=5?x.late:0,lateTxt=late?` <span style="color:${late>=30?"var(--x)":"var(--dh)"}">(${HM(late/60)} late)</span>`:"";let note="";
   if(f===live){const k=Sched.air(f);
@@ -1068,12 +1072,12 @@ const Globe={
   const placed=[];
   bands.forEach((E,pass)=>{this.band(E);this._pass=pass;
   ctx.font=`600 11.5px ${C.sans}`;ctx.textBaseline="middle";ctx.lineCap="round";
-  for(const a of this.aps){if(!S.dots)break;if(!this.vis(a.p,.03))continue;const q=this.proj(a.p);const rr=Math.min(5,1.6+Math.sqrt(a.n)*.28)*Math.min(1.4,Math.sqrt(this.zoom));
+  for(const a of this.aps){if(!S.dots)break;if(!this.vis(a.p,.03)||Fleet.pad(a.code))continue;const q=this.proj(a.p);const rr=Math.min(5,1.6+Math.sqrt(a.n)*.28)*Math.min(1.4,Math.sqrt(this.zoom));
    ctx.beginPath();ctx.arc(q[0],q[1],rr,0,7);ctx.fillStyle=C.text;ctx.globalAlpha=dimSel?.5:.9;ctx.fill();ctx.globalAlpha=1}
   ctx.lineJoin="round";
   for(let i=this.aps.length-1;i>=0&&S.labels!=="off";i--){const a=this.aps[i];if(a.n<labelMin)break;if(!this.vis(a.p,.1))continue;const q=this.proj(a.p);
    const txt=S.labels==="city"?shortCity(a.code):a.code;const tw=ctx.measureText(txt).width;
-   const bx=[q[0]+4,q[1]-8,q[0]+8+tw,q[1]+8];
+   const o=Fleet.pad(a.code);q[0]+=o;const bx=[q[0]+4,q[1]-8,q[0]+8+tw,q[1]+8];
    if(placed.some(b=>!(bx[2]<b[0]||bx[0]>b[2]||bx[3]<b[1]||bx[1]>b[3])))continue;placed.push(bx);
    ctx.strokeStyle=C.halo;ctx.lineWidth=3.2;ctx.globalAlpha=.85;ctx.strokeText(txt,q[0]+6,q[1]);ctx.globalAlpha=1;ctx.fillStyle=C.text;ctx.fillText(txt,q[0]+6,q[1])}
   Fleet.draw(this,C);
@@ -1558,7 +1562,7 @@ const Settings={open:{},render(){
    <div class="d-acts" style="margin-top:0"><button class="btn" id="bk-json">Save backup</button><button class="btn" id="bk-csv">Save logbook as CSV</button><label class="btn" style="display:inline-block">Restore backup<input type="file" id="bk-in" accept=".json,application/json" hidden></label></div>
    <p class="small" style="margin:10px 0 0">${esc(Backup.line())}</p>
   </div>
-  <p class="note" style="margin-top:30px">Contrail, version 2.45 (22 Dec 2026). Your logbook and settings are saved on this device${dbDoc?" and to your Claude account":""}. Save a backup now and then, and to move to another version of Contrail.</p>`;
+  <p class="note" style="margin-top:30px">Contrail, version 2.46 (23 Dec 2026). Your logbook and settings are saved on this device${dbDoc?" and to your Claude account":""}. Save a backup now and then, and to move to another version of Contrail.</p>`;
   const W=document.getElementById("setwrap");Review.render();
   const lwp=()=>{const e=document.getElementById("lwp");if(e){e.style.height=Math.max(1,disp().lw*1.6)+"px";e.style.opacity=disp().op}};lwp();
   const upd=()=>{save();Globe._C=null;if(Globe.ctx)Globe.kick()};
@@ -2696,8 +2700,8 @@ const Inbound={
   box.querySelector("#ib-reg").onclick=()=>{const r=prompt("Registration of the aircraft for "+f.flt+" (leave empty to clear):",f.ibReg||"");if(r==null)return;
    setOv(f.id,{ibReg:Tails.norm(r)});const g=BYID[f.id];this.put(g,{t:0});this.check(g).then(()=>this.paint(BYID[f.id]))}},
  // the inbound aircraft on the globe, with a dashed line to your departure airport
- draw(G,C){const f=this.target(),c=this.get(f);if(!c||!c.pos||!c.ib||Date.now()-c.pos.t>3*36e5)return;
-  const live=c.live&&c.live.seen&&!c.live.gone;if(c.live&&c.live.gone||(c.ib.landed&&!live))return;
+ shown(f,c){if(!c||!c.pos||!c.ib||Date.now()-c.pos.t>3*36e5||!ll(f.dep))return false;const live=c.live&&c.live.seen&&!c.live.gone;return!(c.live&&c.live.gone||c.ib.landed&&!live)},
+ draw(G,C){const f=this.target(),c=this.get(f);if(!this.shown(f,c))return;const live=c.live&&c.live.seen&&!c.live.gone;
   let P=[c.pos.lon,c.pos.lat];const B=ll(f.dep);if(!B)return;const ctx=G.ctx;
   let est=false;if(live&&!c.live.ground&&Date.now()-c.live.t>3*6e4){const st=LiveCard.ib();if(st&&st.est){P=st.p;est=true}}
   ctx.beginPath();G.path({type:"LineString",coordinates:[P,B]});ctx.setLineDash([4,6]);ctx.strokeStyle=C.D;ctx.lineWidth=1.8;ctx.globalAlpha=.85;ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
@@ -2715,7 +2719,7 @@ Object.assign(Globe,{
   let el=document.getElementById("gtour");if(!el){el=document.createElement("div");el.id="gtour";el.className="flightcard gtour";document.querySelector("#t-globe .g-top").prepend(el)}
   el.hidden=false;el.innerHTML=`<div class="fc-head"><span class="fc-state live">Replaying ${esc(label==="all time"?"every flight":label)}</span><button class="btn sm" id="gt-x">Stop</button></div><div class="num" id="gt-d" style="font-size:24px;margin-top:2px"></div><div class="fc-meta" id="gt-m"></div>`;
   el.querySelector("#gt-x").onclick=()=>this.stopTour();this.kick()},
- stopTour(){this.tour=null;const el=document.getElementById("gtour");if(el)el.hidden=true;document.getElementById("fc").hidden=false;document.getElementById("gchips").style.display="";document.getElementById("glegend").style.visibility="";this.card();this.kick()},
+ stopTour(){this.tour=null;const el=document.getElementById("gtour");if(el)el.hidden=true;this.card();document.getElementById("gchips").style.display="";document.getElementById("glegend").style.visibility="";this.card();this.kick()},
  tourDraw(C){const T=this.tour,ctx=this.ctx,now=performance.now(),k=Math.max(0,(now-T.t0)/T.per),i=Math.min(T.fl.length,Math.floor(k)),fr=k-Math.floor(k);
   ctx.lineCap="round";
   for(let j=0;j<i;j++){const f=T.fl[j];ctx.beginPath();this.path({type:"LineString",coordinates:[ll(f.dep),ll(f.arr)]});ctx.strokeStyle=C[f.cat]||C.O;ctx.globalAlpha=.75;ctx.lineWidth=1.6;ctx.stroke()}
@@ -2941,7 +2945,7 @@ const LiveCard={closed:"",
  // your own flight is on the top card already, so this card is only for the inbound aircraft
  state(){if(Globe.tour)return null;return this.ib()},
  own(){const now=Date.now(),T=Live.target(),s=T&&Live.mine(T);
-  if(s&&!s.gone&&(s.air||s.flew||(s.gs||0)>5)&&!(s.landed&&now-s.landedAt>45*6e4)){const lp=Live.pos(T);return{kind:"own",f:T,s,p:lp?lp.p:[s.lon,s.lat]}}
+  if(s&&!s.gone&&(s.air||s.flew||(s.gs||0)>5)&&!(s.landed&&now-s.landedAt>60*6e4)){const lp=Live.pos(T);return{kind:"own",f:T,s,p:lp?lp.p:[s.lon,s.lat]}}
   return null},
  ib(){const now=Date.now(),f=Inbound.target(),c=Inbound.get(f);
   if(c&&c.ib&&c.live&&c.live.seen&&!c.live.gone){const L=c.live,age=now-L.t;
@@ -2953,7 +2957,7 @@ const LiveCard={closed:"",
  prog(a,p,b){const A=ll(a),B=ll(b);if(!A||!B||!window.d3)return 0;const x=d3.geoDistance(A,p),y=d3.geoDistance(p,B);return x+y>0?Math.max(0,Math.min(1,x/(x+y))):0},
  lvl(alt){return alt>=10000?"FL"+String(Math.round(alt/100)).padStart(3,"0"):nf0.format(Math.max(0,alt||0))+" ft"},
  late(m){return m==null?"":m>=5?`<span style="color:${m>=30?"var(--x)":"var(--dh)"}">${m} min late</span>`:m<=-5?`<span style="color:var(--ok)">${-m} min early</span>`:`<span style="color:var(--ok)">on time</span>`},
- render(){if(Fleet.sel&&!Globe.tour)return Fleet.card();const st=this.state(),tab=document.getElementById("t-globe");
+ render(){if(Fleet.sel&&Fleet.taken().has(Fleet.sel))Fleet.sel=null;if(Fleet.sel&&!Globe.tour)return Fleet.card();const st=this.state(),tab=document.getElementById("t-globe");
   this.key=st?st.kind+"|"+st.f.id+"|"+(st.kind==="own"?(st.s.landed?"l":st.s.air?"a":"g"):(st.c.live.ground?"g":"a")):"";
   const e=document.getElementById("lcard");
   if(!st||this.closed===this.key){if(e)e.hidden=true;tab.classList.remove("has-lcard");return}
@@ -2977,7 +2981,7 @@ const LiveCard={closed:"",
 
 /* ---------- euroAtlantic fleet ---------- */
 // Every aircraft of the fleet in grey on the globe: in flight where it is, on the ground where it last landed, no lines.
-// Tapping one opens its card and draws the flight it's on. Checked each time Contrail is opened with a connection
+// Tapping one opens its card and draws a simple curve for the flight it's on. Checked each time Contrail is opened with a connection
 // (one Flightradar24 request for the whole fleet), then every 10 minutes while the globe stays open.
 const Fleet={REGS:["CS-TSU","CS-TST","CS-TSV","CS-TSW","CS-TSX","CS-TGD","CS-TGI","CS-TGJ"],
  st:{t:0,sumT:0,ac:{}},sel:null,busy:false,last:0,err:"",
@@ -2997,6 +3001,8 @@ const Fleet={REGS:["CS-TSU","CS-TST","CS-TSV","CS-TSW","CS-TSX","CS-TGD","CS-TGI
      for(const r of Array.isArray(rows)?rows:[]){const g=Tails.norm(r.reg||(regs.length===1?regs[0]:""));if(!regs.includes(g)||typeof r.lat!=="number"||typeof r.lon!=="number")continue;const o=seen.get(g);if(!o||Date.parse(r.timestamp)>Date.parse(o.timestamp))seen.set(g,r)}
      for(const[g,r]of seen)this.live(g,r,now);
      const rest=regs.filter(g=>!seen.has(g)),need=all?rest:rest.filter(g=>(this.st.ac[g]||{}).air);for(const g of rest)if(this.st.ac[g])this.st.ac[g].chk=now;
+     // standing at the airport with its transponder on, landing time unknown: look that up too, now and then
+     if(all)for(const g of seen.keys()){const a=this.st.ac[g];if(!a.air&&!a.since&&now-(a.sinceT||0)>6*36e5){a.sinceT=now;need.push(g)}}
      if(need.length)await this.landings(need,now,all)}
    if(all)await this.other(now);this.st.t=now}
   catch(e){this.err=e.message}
@@ -3007,17 +3013,14 @@ const Fleet={REGS:["CS-TSU","CS-TST","CS-TSV","CS-TSW","CS-TSX","CS-TGD","CS-TGI
   if(ground){const from=r.orig_iata||(same?o.from:""),to=r.dest_iata||(same?o.to:""),at=this.near(P,[to,from,o.ap]);
    if(o.air){a.air=false;a.since=now;a.about=true;a.last={flt:o.flt,from:o.from,to:at||o.to,off:o.off}}
    a.air=false;a.ap=at;a.taxi=(r.gspeed||0)>3;return}
-  if(!same){a.trail=[];a.trk0=0;a.sched=null;a.off=0}
-  // a gap in what Contrail saw: the flown track is asked for again when the aircraft is tapped
-  else if(t-(o.t||0)>20*6e4)a.trk0=0;
-  Object.assign(a,{air:true,taxi:false,fid:r.fr24_id,flt:r.flight||r.callsign||"",from:r.orig_iata||(same?o.from:"")||"",to:r.dest_iata||(same?o.to:"")||"",eta:Date.parse(r.eta||"")||0,ap:"",since:0});
-  a.trail=Array.isArray(a.trail)?a.trail:[];Live.addPt(a.trail,P)},
+  if(!same){a.sched=null;a.off=0}
+  Object.assign(a,{air:true,taxi:false,fid:r.fr24_id,flt:r.flight||r.callsign||"",from:r.orig_iata||(same?o.from:"")||"",to:r.dest_iata||(same?o.to:"")||"",eta:Date.parse(r.eta||"")||0,ap:"",since:0})},
  // not in the air according to the live feed: the latest flight says where it landed
  async landings(regs,now,all){const day=864e5;
   const ask=async(list,from,to,ids)=>{const rows=await FR24.get("/flight-summary/full",ids?{flight_ids:ids.join(",")}:{registrations:list.join(","),flight_datetime_from:FR24.iso(from),flight_datetime_to:FR24.iso(to),sort:"desc"}),best=new Map();
-   for(const r of Array.isArray(rows)?rows:[]){const g=Tails.norm(r.reg),t=Date.parse(r.datetime_takeoff||r.first_seen||"");if(!list.includes(g)||!t)continue;const o=best.get(g);if(!o||t>o.t)best.set(g,{t,r})}
+   for(const r of Array.isArray(rows)?rows:[]){const g=Tails.norm(r.reg),t=Date.parse(r.datetime_takeoff||r.first_seen||"");if(!list.includes(g)||!t||!r.datetime_takeoff&&!r.datetime_landed&&!r.flight_ended)continue;const o=best.get(g);if(!o||t>o.t)best.set(g,{t,r})}
    for(const[g,b]of best)this.flown(g,b.r,b.t,now);return best};
-  const known=regs.filter(g=>{const a=this.st.ac[g];return a&&(a.air||a.ap||a.lat!=null)}),lost=regs.filter(g=>!known.includes(g)&&(!(this.st.ac[g]||{}).none||now-this.st.ac[g].none>day));
+  const known=regs.filter(g=>{const a=this.st.ac[g];return a&&(a.air||(a.ap||a.lat!=null)&&(a.since||a.none))}),lost=regs.filter(g=>!known.includes(g)&&(!(this.st.ac[g]||{}).none||now-this.st.ac[g].none>day));
   if(known.length){// the flights last seen in the air, by their own number; then anything flown since the last look
    const up=known.filter(g=>this.st.ac[g].air),ids=up.map(g=>this.st.ac[g].fid).filter(Boolean);if(ids.length)await ask(up,0,0,ids);
    await ask(known,Math.max(now-13*day,(this.st.sumT||now-3*day)-36e5),now)}
@@ -3035,7 +3038,7 @@ const Fleet={REGS:["CS-TSU","CS-TST","CS-TSV","CS-TSW","CS-TSX","CS-TGD","CS-TGI
   if(ld||r.flight_ended){Object.assign(a,{fid:r.fr24_id,flt:r.flight||r.callsign||"",from,to,off:t,none:0});this.park(a,to,ld||Date.parse(r.last_seen||"")||now,!ld);return}
   if(!r.datetime_takeoff)return;
   // still flying, only out of reach of the receivers
-  if(a.fid!==r.fr24_id){const A=ll(from);Object.assign(a,{fid:r.fr24_id,flt:r.flight||r.callsign||"",from,to,trail:[],trk0:0,sched:null,eta:0,ap:"",none:0});if(A&&!(a.air&&a.lat!=null)){a.lon=A[0];a.lat=A[1];a.t=t;a.gs=0}a.air=true}
+  if(a.fid!==r.fr24_id){const A=ll(from);Object.assign(a,{fid:r.fr24_id,flt:r.flight||r.callsign||"",from,to,sched:null,eta:0,ap:"",none:0});if(A&&!(a.air&&a.lat!=null)){a.lon=A[0];a.lat=A[1];a.t=t;a.gs=0}a.air=true}
   a.off=t},
  rows(j){return(Array.isArray(j)?j:[]).map(r=>({r,dep:((r.departure||{}).airport||{}).iata||"",arr:((r.arrival||{}).airport||{}).iata||"",off:ADB.utc((r.departure||{}).runwayTime)||ADB.utc((r.departure||{}).revisedTime)||ADB.utc((r.departure||{}).scheduledTime),on:ADB.utc((r.arrival||{}).runwayTime)||ADB.utc((r.arrival||{}).revisedTime)||ADB.utc((r.arrival||{}).predictedTime)||ADB.utc((r.arrival||{}).scheduledTime)})).filter(x=>x.off).sort((a,b)=>a.off-b.off)},
  // AeroDataBox for aircraft Flightradar24 has nothing on; rarely, its free allowance is small
@@ -3043,9 +3046,9 @@ const Fleet={REGS:["CS-TSU","CS-TST","CS-TSV","CS-TSW","CS-TSX","CS-TGD","CS-TGI
   for(const g of this.REGS){const a=this.st.ac[g]||{},known=a.air||a.ap||a.lat!=null;if(known&&(FR24.key()||now-(a.adbT||0)<48*36e5)||now-(a.adbT||0)<(known?48:72)*36e5)continue;
    if(n++)await new Promise(z=>setTimeout(z,1300));
    try{const L=this.rows(await ADB.get(`/flights/reg/${encodeURIComponent(g)}?withAircraftImage=false&withLocation=true`)),b=this.st.ac[g]=this.st.ac[g]||{};b.adbT=now;
-    const x=L.filter(x=>x.off<=now).pop();if(!x){if(L[0]&&L[0].dep&&!known){b.ap=L[0].dep;b.since=0;b.none=0}continue}
+    const x=L.filter(x=>x.off<=now).pop();if(!x){if(L[0]&&L[0].dep&&!known){b.ap=L[0].dep;b.since=0;b.none=now}continue}
     const loc=x.r.location;Object.assign(b,{flt:x.r.number||"",from:x.dep,to:x.arr,off:x.off,fid:"",none:0});if(!b.type)b.type=(x.r.aircraft||{}).model||"";
-    if(x.on&&x.on>now){const A=loc&&loc.lat!=null?[loc.lon,loc.lat]:ll(x.dep);if(A)Object.assign(b,{air:true,ap:"",lon:A[0],lat:A[1],t:loc&&loc.lat!=null?now:x.off,eta:x.on,trail:[],gs:0})}
+    if(x.on&&x.on>now){const A=loc&&loc.lat!=null?[loc.lon,loc.lat]:ll(x.dep);if(A)Object.assign(b,{air:true,ap:"",lon:A[0],lat:A[1],t:loc&&loc.lat!=null?now:x.off,eta:x.on,gs:0})}
     else this.park(b,x.arr,x.on||now,!ADB.utc((x.r.arrival||{}).runwayTime))}
    catch(e){if(e.quota||e.status===401||e.status===403)return;(this.st.ac[g]=this.st.ac[g]||{}).adbT=now}}},
  pos(a){const now=Date.now(),P=a&&a.lat!=null?[a.lon,a.lat]:null;if(!a)return null;
@@ -3055,22 +3058,29 @@ const Fleet={REGS:["CS-TSU","CS-TST","CS-TSV","CS-TSW","CS-TSX","CS-TGD","CS-TGI
   return{p:ip(k),ahead:k>=1?null:ip(Math.min(1,k+.02)),trk:a.trk,est:true,age}},
  // your own flight and its inbound aircraft have their own icon already
  taken(){const s=new Set(),T=Live.target(),m=T&&Live.mine(T),f=Inbound.target(),c=Inbound.get(f);if(m&&m.reg&&!m.landed)s.add(Tails.norm(m.reg));else if(T&&T.reg&&Sched.air(T)!=null)s.add(Tails.norm(T.reg));
-  if(c&&c.ib&&c.ib.reg&&c.live&&c.live.seen&&!c.live.gone)s.add(Tails.norm(c.ib.reg));return s},
- // screen places for this moment: aircraft at the same airport stand side by side under its dot
+  if(c&&c.ib&&c.ib.reg&&Inbound.shown(f,c))s.add(Tails.norm(c.ib.reg));return s},
+ // screen places for this moment: a parked aircraft is exactly on its airport, several stand side by side across it
  list(){const now=Date.now();if(this._l&&now-this._lt<1000&&this._ls===this.sel)return this._l;const skip=this.taken(),out=[],at=new Map();
   for(const g of this.REGS){const a=this.st.ac[g];if(!a||skip.has(g))continue;const q=this.pos(a);if(!q)continue;const x={g,a,q,dx:0,dy:0};out.push(x);
    if(!a.air){const k=a.ap||q.p.map(v=>v.toFixed(1)).join();if(!at.has(k))at.set(k,[]);at.get(k).push(x)}}
-  for(const L of at.values())L.forEach((x,i)=>{const row=Math.floor(i/4),n=Math.min(4,L.length-row*4);x.dx=(i%4-(n-1)/2)*18;x.dy=17+row*19});
+  for(const L of at.values())L.forEach((x,i)=>{const row=Math.floor(i/4),n=Math.min(4,L.length-row*4);x.dx=(i%4-(n-1)/2)*18;x.dy=row*19});
   this._lt=now;this._ls=this.sel;return this._l=out},
+ // room the aircraft parked at an airport take to the right of it, so its name moves aside
+ pad(c){if(!this.on())return 0;let m=0;for(const x of this.list())if(!x.a.air&&x.a.ap===c)m=Math.max(m,x.dx+7);return m},
  draw(G,C){if(!this.on())return;const L=this.list(),S=L.find(x=>x.g===this.sel);if(S&&S.a.air)this.line(G,C,S);
   for(const x of L)if(x!==S)this.icon(G,C,x,false);if(S)this.icon(G,C,S,true)},
- line(G,C,x){const ctx=G.ctx,a=x.a,A=ll(a.from),B=ll(a.to),T=Array.isArray(a.trail)?a.trail:[],near=A&&T.length&&d3.geoDistance(T[0],A)*R_KM<300;
-  ctx.lineCap=ctx.lineJoin="round";ctx.strokeStyle=C.text;const pts=(A&&(T.length<2||near)?[A]:[]).concat(T.length>1?T:[],[x.q.p]);
-  if(pts.length>1){ctx.beginPath();G.path({type:"LineString",coordinates:pts});ctx.lineWidth=2.6;ctx.globalAlpha=.9;ctx.stroke()}
-  if(B){ctx.beginPath();G.path({type:"LineString",coordinates:[x.q.p,B]});ctx.setLineDash([5,5]);ctx.lineWidth=1.8;ctx.globalAlpha=.6;ctx.stroke();ctx.setLineDash([])}ctx.globalAlpha=1;
+ // one smooth curve from origin to destination through the aircraft: the direct route, eased sideways to where it is.
+ // Costs nothing: no track is asked for
+ curve(A,B,p){const N=64,ip=d3.geoInterpolate(A,B),a=d3.geoDistance(A,p),b=d3.geoDistance(p,B),k=a+b>0?a/(a+b):0,e=v=>v*v*(3-2*v),w=v=>((v+540)%360+360)%360-180,m=ip(k),dx=w(p[0]-m[0]),dy=p[1]-m[1],off=k>.02&&k<.98,
+   at=t=>{const q=ip(t),v=off?e(t<k?t/k:(1-t)/(1-k)):0;return[q[0]+dx*v,q[1]+dy*v]},done=[],left=[];
+  for(let i=0;i<=N;i++){done.push(at(k*i/N));left.push(at(k+(1-k)*i/N))}done[N]=left[0]=p;return[done,left]},
+ line(G,C,x){const ctx=G.ctx,a=x.a,p=x.q.p,A=ll(a.from),B=ll(a.to);ctx.lineCap=ctx.lineJoin="round";ctx.strokeStyle=C.text;
+  const[done,left]=A&&B?this.curve(A,B,p):[A?[A,p]:null,B?[p,B]:null];
+  if(done){ctx.beginPath();G.path({type:"LineString",coordinates:done});ctx.lineWidth=2.6;ctx.globalAlpha=.9;ctx.stroke()}
+  if(left){ctx.beginPath();G.path({type:"LineString",coordinates:left});ctx.setLineDash([5,5]);ctx.lineWidth=1.8;ctx.globalAlpha=.6;ctx.stroke();ctx.setLineDash([])}ctx.globalAlpha=1;
   for(const c of[A,B]){if(!c||!G.vis(c))continue;const q=G.proj(c);ctx.beginPath();ctx.arc(q[0],q[1],4.5,0,7);ctx.fillStyle=C.surf;ctx.fill();ctx.lineWidth=2.2;ctx.strokeStyle=C.text;ctx.stroke()}},
  icon(G,C,x,sel){const p=x.q.p;if(!G.vis(p,.02))return;const ctx=G.ctx,q=G.proj(p),air=x.a.air;let ang=-Math.PI/2;
-  if(air){const n=x.q.ahead||(x.q.est?null:x.a.trk!=null?destPt(p,x.a.trk,30):null);if(n){const m=G.proj(n);if(m&&Math.abs(m[0]-q[0])<G.w/2)ang=Math.atan2(m[1]-q[1],m[0]-q[0])}}
+  if(air){const n=x.q.ahead||(!x.q.est&&x.a.trk?destPt(p,x.a.trk,30):null)||(!x.q.est&&ll(x.a.to)?d3.geoInterpolate(p,ll(x.a.to))(.01):null);if(n){const m=G.proj(n);if(m&&Math.abs(m[0]-q[0])<G.w/2)ang=Math.atan2(m[1]-q[1],m[0]-q[0])}}
   G.hits.push({kind:"fl",reg:x.g,p,dx:x.dx,dy:x.dy});
   ctx.save();ctx.translate(q[0]+x.dx,q[1]+x.dy);
   if(sel){ctx.beginPath();ctx.arc(0,0,air?15:11,0,7);ctx.fillStyle=C.text;ctx.globalAlpha=.16;ctx.fill();ctx.globalAlpha=1}
@@ -3079,30 +3089,35 @@ const Fleet={REGS:["CS-TSU","CS-TST","CS-TSV","CS-TSW","CS-TSX","CS-TGD","CS-TGI
   if(P.eng)ctx.stroke(P.eng);ctx.stroke(P.body);if(P.eng)ctx.fill(P.eng);ctx.fill(P.body);ctx.restore()},
  /* the card */
  pick(g){const a=this.st.ac[g];if(!a)return;this.sel=g;Globe.sel=null;Globe.replay=null;this.card();Globe.kick();
-  if(a.air){const A=ll(a.from),B=ll(a.to);if(A&&B)Globe.flyTo(d3.geoInterpolate(A,B)(.5),Math.max(1,Math.min(4,1.7/(d3.geoDistance(A,B)+.35))));this.more(g)}},
+  if(a.air){const A=ll(a.from),B=ll(a.to);if(A&&B)Globe.flyTo(d3.geoInterpolate(A,B)(.5),Math.max(1,Math.min(4,1.7/(d3.geoDistance(A,B)+.35))))}this.more(g)},
  close(){if(!this.sel)return;this.sel=null;Globe.kick();LiveCard.render()},
- // once per flight, when tapped: the track flown so far (Flightradar24) and the timetable (AeroDataBox)
- async more(g){const a=this.st.ac[g],fid=a.fid;if(navigator.onLine===false)return;const cur=()=>{const x=this.st.ac[g];return x&&x.air&&x.fid===fid?x:null},done=()=>{this.keep();if(this.sel===g)this.card();Globe.kick()};
-  if(FR24.key()&&fid&&!a.trk0){a.trk0=Date.now();
-   FR24.get("/flight-tracks",{flight_id:fid}).then(r=>{const o=Array.isArray(r)?r[0]:r,pts=o&&Array.isArray(o.tracks)?o.tracks:[],x=cur();if(!x||!pts.length)return;const T=[];
-     for(const p of pts)if(typeof p.lat==="number"&&typeof p.lon==="number")Live.addPt(T,[p.lon,p.lat]);const end=Date.parse(pts[pts.length-1].timestamp||"")||0;
-     if(!x.off)x.off=Date.parse((pts.find(p=>(p.alt||0)>0)||pts[0]).timestamp||"")||0;if(x.t>end)Live.addPt(T,[x.lon,x.lat]);x.trail=T;done()}).catch(()=>{const x=cur();if(x)x.trk0=0})}
-  if(ADB.key()&&!a.sched){a.sched={};
-   ADB.get(`/flights/reg/${encodeURIComponent(g)}?withAircraftImage=false&withLocation=false`).then(j=>{const x=cur();if(!x)return;const m=this.rows(j).find(v=>v.dep===x.from&&v.arr===x.to&&Math.abs(v.off-(x.off||v.off))<6*36e5);
-     if(m){x.sched={arr:ADB.utc((m.r.arrival||{}).scheduledTime)};if(!x.eta&&m.on)x.eta=m.on;done()}}).catch(()=>{})}},
- tap(ev){const b=ev.target.closest("[data-fl]");if(b){this.pick(b.dataset.fl);return}if(ev.target.closest(".lc-x")){this.close();return}
+ // when tapped: the timetable of the flight it's on and the next flight planned for this aircraft, from AeroDataBox.
+ // 2 units for the day, 4 more to find a later day; the answer is kept for 6 hours, or until that flight has left
+ async more(g){const a=this.st.ac[g],now=Date.now(),N=a&&a.next;if(!a||!ADB.key()||navigator.onLine===false||this.asking===g)return;
+  const need=a.air&&!a.sched;if(!need&&N&&now-N.t<6*36e5&&!(N.off&&N.off<now))return;
+  const reg=encodeURIComponent(g),day=d=>ADB.get(`/flights/reg/${reg}/${d}?dateLocalRole=Departure&withAircraftImage=false&withLocation=false`).then(j=>this.rows(j)),today=ymdIn(new Date(now),tzOf(a.air?a.from:a.ap)),fid=a.fid;
+  this.asking=g;let nx=null,okd=false;
+  try{let L=await day(a.air&&a.off?ymdIn(new Date(a.off),tzOf(a.from)):today);const x=this.st.ac[g];
+   if(x.air&&x.fid===fid){const m=L.find(v=>v.dep===x.from&&v.arr===x.to&&Math.abs(v.off-(x.off||v.off))<6*36e5);x.sched={arr:m?ADB.utc((m.r.arrival||{}).scheduledTime):0};if(m&&!x.eta&&m.on)x.eta=m.on}
+   const pick=L=>L.find(v=>v.off>now&&!ADB.utc((v.r.departure||{}).runwayTime)&&!/cancel/i.test(v.r.status||"")&&!(x.air&&v.dep===x.from&&v.arr===x.to&&v.off<(x.eta||now)));nx=pick(L);
+   if(!nx){await new Promise(z=>setTimeout(z,1100));const D=await ADB.get(`/flights/reg/${reg}/dates`),d=(Array.isArray(D)?D:[]).map(v=>String(v).slice(0,10)).filter(v=>v>today||v===today&&x.air).sort()[0];
+    if(d){await new Promise(z=>setTimeout(z,1100));nx=pick(await day(d))}}
+   okd=true}catch(e){}
+  this.asking="";const x=this.st.ac[g];if(okd)x.next=nx?{t:now,flt:nx.r.number||"",from:nx.dep,to:nx.arr,off:nx.off}:{t:now};this.keep();if(this.sel===g)this.card();Globe.kick()},
+ tap(ev){const b=ev.target.closest("[data-fl]");if(b){this.pick(b.dataset.fl);return}if(ev.target.closest(".lc-x")){this.close();return}const ab=ev.target.closest("[data-ap]");if(ab){openAirport(ab.dataset.ap);return}
   if(ev.target.closest("[data-rf]")){if(navigator.onLine===false){toast("No internet connection.");return}if(this.busy)return;const p=this.refresh(null,true);this.card();p.then(()=>toast(this.err||"Updated just now"));return}
   const q=this.pos(this.st.ac[this.sel]);if(q)Globe.flyTo(q.p,Math.max(Globe.zoom,2.2))},
  when(t,tz){const d=ymdIn(new Date(t),tz);return hm(new Date(t),tz)+(d===ymdIn(new Date(),tz)?"":", "+dayStr(new Date(t),tz))},
  card(){const g=this.sel,a=this.st.ac[g],box=LiveCard.el(),tab=document.getElementById("t-globe"),now=Date.now(),q=a&&this.pos(a);if(!q){this.sel=null;return LiveCard.render()}
   const rf=Refresh.btn().replace('class="rf','class="rf'+(this.busy?" spin":"")),head=(s,l)=>`<div class="fc-head"><span class="fc-state${l?" live":""}">${s}</span><span class="fc-r">${rf}<button class="lc-x" aria-label="Hide">×</button></span></div>`,ty=esc(FR24.typeName(a.type)),cell=(l,v,e,w)=>`<div${w?' style="grid-column:1/-1"':""}><span>${l}</span><b${w?' style="font-size:14px"':""}>${v}</b>${e?`<em>${e}</em>`:""}</div>`;
   const route=(x,y,k)=>`<div class="fc-route"><span class="num">${esc(x||"?")}</span><div class="fc-line"><i style="width:${(k*100).toFixed(1)}%"></i><b style="left:${(k*100).toFixed(1)}%"></b></div><span class="num">${esc(y||"?")}</span></div>`;let h;
+  const N=a.next,next=!ADB.key()?"":N&&N.off>now?cell("Next flight",esc([N.flt,N.from+" – "+N.to].filter(Boolean).join(" · ")),`in ${esc(durText((N.off-now)/36e5))}, ${esc(this.when(N.off,tzOf(N.from)))}`,1):cell("Next flight",this.asking===g?"Checking…":N?"None announced yet":"Not known","",1);
   if(a.air){const tz=tzOf(a.to),late=a.sched&&a.sched.arr&&a.eta?Math.round((a.eta-a.sched.arr)/6e4):null;
    h=head(q.est?"In the air, estimated":"In the air, live",!q.est)+`<div class="lc-top"><b class="num">${esc(a.flt||g)}</b>${a.flt?`<span class="lc-tag">${esc(g)}</span>`:""}<span class="small">${ty}</span></div>${route(a.from,a.to,LiveCard.prog(a.from,q.p,a.to)||0)}
-    <div class="lc-grid">${a.eta?cell("Lands",esc(hm(new Date(a.eta),tz)),LiveCard.late(late))+cell("Arriving in",esc(durText(Math.max(0,(a.eta-now)/36e5)))):""}${q.est?cell("Last report",esc(agoText(a.t)),"",1):cell("Altitude",esc(LiveCard.lvl(a.alt)))+cell("Speed",nf0.format(a.gs||0)+" kt")}</div>`}
+    <div class="lc-grid">${a.eta?cell("Lands",esc(hm(new Date(a.eta),tz)),LiveCard.late(late))+cell("Arriving in",esc(durText(Math.max(0,(a.eta-now)/36e5)))):""}${q.est?cell("Last report",esc(agoText(a.t)),"",1):cell("Altitude",esc(LiveCard.lvl(a.alt)))+cell("Speed",nf0.format(a.gs||0)+" kt")}${next}</div>`}
   else{const tz=tzOf(a.ap),L=a.last,mates=this.list().filter(x=>!x.a.air&&x.g!==g&&a.ap&&x.a.ap===a.ap);
    h=head(a.taxi&&now-a.t<10*6e4?"Taxiing":"On the ground")+`<div class="lc-top"><b class="num">${esc(g)}</b><span class="small">${ty}</span></div>
-    <div class="lc-grid">${cell("At",esc(a.ap?shortCity(a.ap):"Away from known airports"))}${a.since?cell("Landed",(a.about?"about ":"")+esc(this.when(a.since,tz))):""}${L&&L.from&&L.to?cell("Last flight",esc([L.flt,L.from+" – "+L.to].filter(Boolean).join(" · ")),"",1):""}</div>
+    <div class="lc-grid">${cell("At",a.ap?Globe.aps.some(x=>x.code===a.ap)?`<button class="lnk" data-ap="${esc(a.ap)}">${esc(shortCity(a.ap))}</button>`:esc(shortCity(a.ap)):"Away from known airports")}${a.since?cell("Parked for",(a.about?"about ":"")+esc(durText(Math.max(0,(now-a.since)/36e5))),`since ${esc(this.when(a.since,tz))}`):""}${L&&L.from&&L.to?cell("Last flight",esc([L.flt,L.from+" – "+L.to].filter(Boolean).join(" · ")),"",1):""}${next}</div>
     ${mates.length?`<div class="fl-m"><span class="small">Also here</span>${mates.map(x=>`<button class="btn sm" data-fl="${x.g}">${x.g.slice(3)}</button>`).join("")}</div>`:""}`}
   if(this.err)h+=`<p class="small" style="margin:8px 0 0">${esc(this.err)}</p>`;
   box.innerHTML=h;box.hidden=false;tab.classList.add("has-lcard");tab.style.setProperty("--lch",box.offsetHeight+"px")}
@@ -3119,7 +3134,7 @@ const Live={snap:null,busy:false,err:"",last:0,
  // the flight to follow: from 3 h before departure until shortly after landing
  target(){const now=Date.now();let best=null;
   for(const f of FL){if(f.cat==="X"||!f.out||!f.inn||!FR24.fltNo(f.flt))continue;const s=this.mine(f);
-   if(s&&s.landed){if(now-s.landedAt>45*6e4)continue}
+   if(s&&s.landed){if(now-s.landedAt>60*6e4)continue}
    if(now<f.out-3*36e5)continue;const x=Sched.info(f),end=Math.max(+f.inn,x?x.arr:0,s&&s.air&&s.eta?Date.parse(s.eta)||0:0)+2*36e5;
    if(now<=end&&(!best||Math.abs(f.out-now)<Math.abs(best.out-now)))best=f}
   return best},
