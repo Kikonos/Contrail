@@ -190,12 +190,13 @@ let base;
   console.log("\n== Drive to the airport (TomTom mocked)");
   const drive = async (tz, geo, o = {}) => {
     const c = await b.newContext({ ...devices["iPhone 13"], timezoneId: tz, serviceWorkers: "block", ...(geo ? { geolocation: { latitude: geo[0], longitude: geo[1] }, permissions: ["geolocation"] } : {}) });
-    const calls = []; await c.route(/openfreemap/, q => { calls.push(q.request().url()); return q.fulfill({ status: 404 }) }); await c.route(/api\.tomtom\.com/, q => { const u = q.request().url(); calls.push(u);
+    const calls = []; await c.route(/openfreemap/, q => { calls.push(q.request().url()); return q.fulfill({ status: 404 }) }); await c.route(/routes\.googleapis\.com/, q => { const R = q.request(), H = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }; if (R.method() === "OPTIONS") return q.fulfill({ status: 200, headers: H }); calls.push(R.url()); calls.g = { h: R.headers(), b: R.postDataJSON() };
+      return o.gbad ? q.fulfill({ status: o.gbad, headers: H, body: "{}" }) : q.fulfill({ contentType: "application/json", headers: H, body: JSON.stringify({ routes: [{ duration: "2880s", staticDuration: "1860s", distanceMeters: 32000, polyline: { encodedPolyline: "_p~iF~ps|U_ulLnnqC_mqNvxq`@" } }] }) }) }); await c.route(/api\.tomtom\.com/, q => { const u = q.request().url(); calls.push(u);
             if (o.status) return q.fulfill({ status: o.status, body: "{}", headers: { "access-control-allow-origin": "*" } });
       const sec = /arriveAt/.test(u) ? o.later || 1500 : o.sec || 1500;
       q.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ routes: [{ summary: { lengthInMeters: 8000, travelTimeInSeconds: sec, trafficDelayInSeconds: 300 }, legs: [{ points: [[38.7139, -9.1394], [38.73, -9.145], [38.75, -9.14], [38.76837, -9.1291]].map(([latitude, longitude]) => ({ latitude, longitude })) }], sections: [{ sectionType: "TRAFFIC", startPointIndex: 1, endPointIndex: 2, magnitudeOfDelay: 3 }, { sectionType: "IMPORTANT_ROAD_STRETCH", startPointIndex: 1, endPointIndex: 3, importantRoadStretchIndex: 0, streetName: { text: "Avenida <Teste>" } }] }] }) }) });
     const p = await c.newPage(); p.errs = []; p.calls = calls; p.on("pageerror", e => p.errs.push(e.message)); await p.goto(base);
-    await p.evaluate(o => { if (o.key !== false) localStorage.setItem("contrail.ttkey", "k".repeat(32)); if (!o.fresh) localStorage.setItem("wkloc", "1"); if (o.rep) localStorage.setItem("wkduties", JSON.stringify([{ t: Date.now() + o.rep * 6e4 }])) }, o);
+    await p.evaluate(o => { if (o.key !== false) localStorage.setItem("contrail.ttkey", "k".repeat(32)); if (o.g) localStorage.setItem("contrail.gmkey", "g".repeat(39)); if (o.gn) localStorage.setItem("contrail.gmuse", JSON.stringify({ m: new Date().toISOString().slice(0, 7), n: o.gn })); if (!o.fresh) localStorage.setItem("wkloc", "1"); if (o.rep) localStorage.setItem("wkduties", JSON.stringify([{ t: Date.now() + o.rep * 6e4 }])) }, o);
     calls.length = 0; await p.reload(); await p.waitForTimeout(900); return p };
   const txt = p => p.locator("#drive").innerText().then(t => t.replace(/\s+/g, " "));
   p = await drive("Europe/Lisbon", [38.7139, -9.1394], { rep: 300 }); let D = await txt(p);
@@ -218,6 +219,11 @@ let base;
   p = await drive("Europe/Lisbon", [38.7, -9.42], { key: false }); D = await txt(p);
   for (const [n, g] of [["Cabo da Roca", [38.78, -9.5]], ["Porto", [41.15, -8.61]], ["Sagres", [37.0, -8.94]], ["Faro", [37.02, -7.93]], ["Bragança", [41.8, -6.75]], ["Elvas", [38.88, -7.16]], ["Caminha", [41.87, -8.84]]]) await inP(n, g);
   ok(/Add key in Settings/.test(D) && /Bolt €/.test(D) && p.calls.length === 0, "no key: asks for one, app buttons still work: " + D); await p.context().close();
+  p = await drive("Europe/Lisbon", [38.705, -9.398], { g: true }); D = await txt(p);
+  ok(/^48min .* \+17 min traffic .*Waze 32 km Time and route: Google Maps\./.test(D) && !p.calls.some(u => /tomtom/.test(u)), "Google's live time comes first, and is named: " + D);
+  ok(p.calls.g.b.routingPreference === "TRAFFIC_AWARE_OPTIMAL" && !/steps|legs|description/.test(p.calls.g.h["x-goog-fieldmask"]) && await p.evaluate(() => Drive.gused() >= 1 && Drive.r.pts.length === 3 && Math.abs(Drive.r.pts[2][1] - 43.252) < 1e-6 && Math.abs(Drive.r.pts[2][0] + 126.453) < 1e-6), "most accurate setting, no directions asked for, counted, line decoded"); await p.context().close();
+  for (const [o, m] of [[{ g: true, gbad: 403 }, "Google refuses"], [{ g: true, gn: 2200 }, "the month's free lookups are used"]]) { p = await drive("Europe/Lisbon", [38.7139, -9.1394], o); D = await txt(p); ok(/^25min .*Time and route: TomTom\./.test(D) && (!o.gn || !p.calls.some(u => /google/.test(u))), "TomTom takes over when " + m); await p.context().close() }
+  p = await drive("Europe/Lisbon", [38.7139, -9.1394], { g: true, gbad: 403, key: false }); ok(/Google Maps refused the key/.test(await txt(p)), "no backup: says why"); await p.context().close();
   p = await drive("Europe/Lisbon", null, { fresh: true }); ok(/Use my location/.test(await txt(p)), "first time: asks with a button, not a surprise prompt"); await p.context().close();
   p = await drive("Asia/Bangkok", null, { fresh: true }); ok(await p.locator("#drive").isHidden(), "first time abroad: nothing shown"); await p.context().close();
   for (const [status, re, m] of [[401, /doesn't recognise this key/, "an unknown key"], [403, /won't allow it here/, "a key without the right products"]]) {

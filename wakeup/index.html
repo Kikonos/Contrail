@@ -120,10 +120,10 @@ html.emb #sc{padding:0}html.emb #sb{display:none}html.emb main{max-width:720px;p
   <p>Hotel pickup: under each flight, set the pickup time at the outstation. Wake-up is 1h20 before pickup, leave room 20 min before. If the pickup moves, tap Change pickup, then re-add the alarms.</p>
   <p>Widget: install the free Scriptable app, create a script named WakeUp and paste in the widget script (copy it below). Add a Scriptable widget and choose WakeUp. Tap Update widget after each roster or change.</p>
   <button class="sec2" id="cps">Copy widget script</button>
-  <p>Map: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">OpenStreetMap contributors</a>, © OpenMapTiles, OpenFreeMap. Routes and traffic: © TomTom.</p>
+  <p>Map: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">OpenStreetMap contributors</a>, © OpenMapTiles, OpenFreeMap. Routes and traffic: Google Maps or © TomTom, as named under the map.</p>
 </div></details>
 <div class="foot"><button class="ghost" id="wg">Update widget</button></div>
-<p class="hint">Data stays on this device.<br>v2.4</p>
+<p class="hint">Data stays on this device.<br>v2.5</p>
 </main></div><div id="sb"></div>
 <script>
 // Inside Contrail (shown in its Wake Up tab), Contrail draws the page around this one and keeps it offline.
@@ -316,8 +316,8 @@ $("wg").onclick=sendWidget;
 $("cps").onclick=async()=>{const b=$("cps"),done=t=>{b.textContent=t;setTimeout(()=>b.textContent="Copy widget script",2500)},src=()=>fetch("scriptable/WakeUp.js",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()});
   try{if(window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({"text/plain":src().then(t=>new Blob([t],{type:"text/plain"}))})]);else await navigator.clipboard.writeText(await src());done("Copied. Paste it into Scriptable.")}
   catch(e){done("Couldn't copy. Open scriptable/WakeUp.js instead.")}};
-/* The drive to the work drop-off at Lisbon Airport (Kiss & Fly by Terminal 1 departures, the owner's own Waze pin): live traffic and driving time from TomTom,
-   with the owner's own key (saved by Contrail's Settings on this device), on a map drawn here from OpenStreetMap data. Only while in mainland Portugal.
+/* The drive to the work drop-off at Lisbon Airport (Kiss & Fly by Terminal 1 departures, the owner's own Waze pin): live traffic and driving time from Google Maps, or TomTom as a backup,
+   with the owner's own keys (saved by Contrail's Settings on this device), on a map drawn here from OpenStreetMap data. Only while in mainland Portugal.
    Neither Uber nor Bolt gives apps like this their prices, so those are estimates from receipts and typical Lisbon fares. */
 const T1={lat:38.76837,lon:-9.1291},EVERY=3*MIN,
  // the Spanish border (Natural Earth, simplified), closed far out at sea so the whole coast counts
@@ -390,9 +390,25 @@ const Drive={on:false,pos:null,r:null,at:0,busy:false,err:"",box:$("drive"),
    this.ok(true);
    if(!inPT(c.longitude,c.latitude)){this.box.hidden=true;this.pos=this.r=null;this.at=Date.now();return}
    this.pos={lat:c.latitude,lon:c.longitude};this.err="";
-   if(this.key())try{this.r=await this.route()}catch(e){this.r=null;this.err=e.message}else this.r=null;
+   if(this.key()||this.gkey())try{this.r=await this.best()}catch(e){this.r=null;this.err=e.message}else this.r=null;
    this.at=Date.now();this.draw()}
   finally{this.busy=false}},
+ gkey(){try{return localStorage.getItem("contrail.gmkey")||""}catch(e){return""}},
+ // Google bills after 5,000 lookups a month: each device stops at 2,200 and TomTom takes over, so a phone and a tablet stay free
+ gused(add){let u={};try{u=JSON.parse(localStorage.getItem("contrail.gmuse")||"{}")}catch(e){}const m=new Date().toISOString().slice(0,7);if(u.m!==m)u={m,n:0};
+  if(add){u.n++;try{localStorage.setItem("contrail.gmuse",JSON.stringify(u))}catch(e){}}return u.n},
+ // Google Maps' live-traffic time, the closest to Waze (also Google's). Only time, distance and line are asked for: its terms don't allow step-by-step directions beside a map.
+ async google(){if(this.gused()>=2200)throw new Error("Google Maps' free lookups are used up for this month.");
+  const o=this.pos,at=(a,b)=>({location:{latLng:{latitude:a,longitude:b}}}),c=new AbortController(),t=setTimeout(()=>c.abort(),12000);let r;this.gused(true);
+  try{r=await fetch("https://routes.googleapis.com/directions/v2:computeRoutes",{method:"POST",signal:c.signal,cache:"no-store",headers:{"Content-Type":"application/json","X-Goog-Api-Key":this.gkey(),"X-Goog-FieldMask":"routes.duration,routes.staticDuration,routes.distanceMeters,routes.polyline.encodedPolyline"},
+   body:JSON.stringify({origin:at(+o.lat.toFixed(5),+o.lon.toFixed(5)),destination:at(T1.lat,T1.lon),travelMode:"DRIVE",routingPreference:"TRAFFIC_AWARE_OPTIMAL",polylineQuality:"HIGH_QUALITY"})})}
+  catch(e){throw new Error(navigator.onLine?"Google Maps isn't answering right now.":"You're offline.")}finally{clearTimeout(t)}
+  if(r.status===429)throw new Error("Google Maps' limit is used up for now.");if(!r.ok)throw new Error("Google Maps refused the key. Test it in Settings.");
+  const x=((await r.json()).routes||[])[0],sec=x?parseFloat(x.duration):0;if(!(sec>0)||!x.polyline)throw new Error("No route found from here.");
+  return{by:"Google Maps",sec,delay:Math.max(0,sec-(parseFloat(x.staticDuration)||sec)),km:x.distanceMeters/1000,pts:this.line(x.polyline.encodedPolyline),jam:[]}},
+ // Google's encoded polyline
+ line(e){const P=[];let i=0,la=0,lo=0;const n=()=>{let r=0,s=0,b;do{b=e.charCodeAt(i++)-63;r|=(b&31)<<s;s+=5}while(b>=32);return r&1?~(r>>1):r>>1};while(i<e.length){la+=n();lo+=n();P.push([lo/1e5,la/1e5])}return P},
+ async best(){if(this.gkey())try{return await this.google()}catch(e){if(!this.key())throw e}return this.route()},
  async get(q){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000),o=this.pos;let r;
   try{r=await fetch(`https://api.tomtom.com/routing/1/calculateRoute/${o.lat.toFixed(5)},${o.lon.toFixed(5)}:${T1.lat},${T1.lon}/json?key=${encodeURIComponent(this.key())}&traffic=true&travelMode=car&routeType=fastest${q}`,{signal:c.signal,cache:"no-store"})}
   catch(e){throw new Error(navigator.onLine?"Traffic isn't answering right now.":"You're offline.")}finally{clearTimeout(t)}
@@ -401,7 +417,7 @@ const Drive={on:false,pos:null,r:null,at:0,busy:false,err:"",box:$("drive"),
   if(!r.ok)throw new Error("No route found from here.");
   const x=(await r.json()).routes;if(!x||!x[0])throw new Error("No route found from here.");return x[0]},
  async route(){const x=await this.get("&sectionType=traffic&computeTravelTimeFor=all"),s=x.summary;
-  const out={sec:s.travelTimeInSeconds,delay:s.trafficDelayInSeconds||0,km:s.lengthInMeters/1000,pts:x.legs.flatMap(l=>l.points.map(p=>[p.longitude,p.latitude])),
+  const out={by:"TomTom",sec:s.travelTimeInSeconds,delay:s.trafficDelayInSeconds||0,km:s.lengthInMeters/1000,pts:x.legs.flatMap(l=>l.points.map(p=>[p.longitude,p.latitude])),
    jam:(x.sections||[]).filter(k=>k.sectionType==="TRAFFIC"&&k.endPointIndex>k.startPointIndex).map(k=>[k.startPointIndex,k.endPointIndex,k.magnitudeOfDelay])};
   return out},
  // rough distance by road when there is no live route
@@ -409,14 +425,14 @@ const Drive={on:false,pos:null,r:null,at:0,busy:false,err:"",box:$("drive"),
  // Traffic can send the route the long way round (by the A9). Receipts show that hardly changes the price, so a start
  // that is normally about 30 km away keeps the receipts' prices.
  fareKm(km){const n=this.rough().km;return fareLong(n)&&km>n?n:km},
- draw(){const r=this.r,q=r?{km:r.km,min:r.sec/60}:this.rough(),k=this.key(),fk=this.fareKm(q.km);
+ draw(){const r=this.r,q=r?{km:r.km,min:r.sec/60}:this.rough(),k=this.key()||this.gkey(),fk=this.fareKm(q.km);
   const go=(a,n,s)=>`<button data-go="${a}">${n}<small>${s}</small></button>`;
   this.box.hidden=false;
   const m=r?Math.max(1,Math.round(r.sec/60)):0,h=Math.floor(m/60),dm=Math.round(r?r.delay/60:0);
   this.box.innerHTML=(r?`<div class="dmap" role="button" tabindex="0" aria-label="${m} minutes to Lisbon Airport Terminal 1. Update"><div id="dtl"></div>
-    <div class="dov"><div><b>${h?h+"<small>h</small> "+pad(m%60):m}<small>min</small></b><span>to Terminal 1 departures</span></div><div class="r"><span>arrive ${hm(Date.now()+r.sec*1000)}</span><span>${dm>0?"+"+dm+" min traffic":"no delays"}</span></div></div></div>`
-   :`<div class="dtxt"><b>Terminal 1 departures</b><span>${this.err?esc(this.err):k?"":"Add your free TomTom key for the map and live traffic."}</span>${k?this.err?"<button data-re>Try again</button>":"":"<button data-key>Add key in Settings</button>"}</div>`)
-   +`<div class="dgo">${go("bolt","Bolt",fare("bolt",fk,q.min))}${go("uber","Uber",fare("uber",fk,q.min))}${go("waze","Waze",r?(q.km<10?q.km.toFixed(1):Math.round(q.km))+" km":"Navigate")}</div><p class="dnote">${fareLong(fk)?"Estimated from real rides at this time of day":"Estimated prices at normal demand"}</p>`;
+    <div class="dov"><div><b>${h?h+"<small>h</small> "+pad(m%60):m}<small>min</small></b><span>to Terminal 1 departures</span></div><div class="r"><span>arrive ${hm(Date.now()+r.sec*1000)}</span><span>${dm>0?"+"+dm+" min traffic":"no traffic reported"}</span></div></div></div>`
+   :`<div class="dtxt"><b>Terminal 1 departures</b><span>${this.err?esc(this.err):k?"":"Add a Google Maps or TomTom key for the map and live traffic."}</span>${k?this.err?"<button data-re>Try again</button>":"":"<button data-key>Add key in Settings</button>"}</div>`)
+   +`<div class="dgo">${go("bolt","Bolt",fare("bolt",fk,q.min))}${go("uber","Uber",fare("uber",fk,q.min))}${go("waze","Waze",r?(q.km<10?q.km.toFixed(1):Math.round(q.km))+" km":"Navigate")}</div><p class="dnote">${r?"Time and route: "+r.by+". ":""}${fareLong(fk)?"Estimated from real rides at this time of day":"Estimated prices at normal demand"}</p>`;
   if(r)this.map(r)},
  map(r){const el=$("dtl"),w=el.parentElement.clientWidth,h=el.parentElement.clientHeight;if(!w)return;
   // Web Mercator, the route fitted between the top edge and the text at the bottom
