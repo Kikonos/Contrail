@@ -88,6 +88,7 @@ details.card[open]>summary::after{transform:rotate(-135deg);margin-bottom:-2px}
 .dtxt{padding:14px 16px 0}.dtxt b{display:block;font:700 16px/1.3 var(--round)}.dtxt span{display:block;font-size:13px;color:var(--mute);margin-top:3px}.dtxt button{margin-top:12px;width:100%}
 .dgo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}
 .dgo button{background:var(--card2);color:var(--ink);padding:9px 4px;font:600 15px/1.25 var(--sans)}.dgo small{display:block;font-size:13px;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
+.dfrom{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;font-size:12px;color:var(--mute);padding:0 16px 6px;margin:-8px 0 0}.dfrom button{background:none;border:0;padding:8px 0;min-height:32px;font:600 12px/1.3 inherit;font-family:inherit;color:var(--acc);cursor:pointer}
 .dnote{font-size:12px;color:var(--mute);padding:0 16px 12px;margin:-2px 0 0}
 /* return leg: same card, under a separator */
 .ob.done{opacity:.45}
@@ -115,7 +116,7 @@ html.emb #sc{padding:0}html.emb #sb{display:none}html.emb main{max-width:720px;p
   <p>Reports come from the rosters you add to Contrail: every duty leaving your home base, and every layover on the way back. When a roster has no report time, it's worked out from the departure and marked estimated.</p>
   <p>Counted back from report: arrive 30 min before, 1 hour for the ride, 10 min to call the taxi, 1 hour to get ready. That makes wake-up 2h40 before report.</p>
   <p>All times follow this device's clock and time zone.</p>
-  <p>Map: just for a glance, it never changes your times. Shown while you're in mainland Portugal. The time counts live traffic to Terminal 1 departures and updates every 3 minutes; tap the map to update it now. Uber and Bolt prices are estimates: from real receipts for rides of about 30 km, before discounts and by time of day, and from typical Lisbon fares for shorter ones. The apps show the real price.</p>
+  <p>Map: just for a glance, it never changes your times. Shown while you're in mainland Portugal. iPhones ask for your location each time Contrail is opened; tap "Always start from here" once and it no longer needs to. That place stays on this device and isn't in backups. The time counts live traffic to Terminal 1 departures and updates every 3 minutes; tap the map to update it now. Uber and Bolt prices are estimates: from real receipts for rides of about 30 km, before discounts and by time of day, and from typical Lisbon fares for shorter ones. The apps show the real price.</p>
   <p>Alarms: tap the clock next to the wake-up time to add both alarms through your "E-Gate Alarm" shortcut. Clock alarms have no date, so add them within 24 hours of waking up. Tap again to mark as not added.</p>
   <p>Hotel pickup: under each flight, set the pickup time at the outstation. Wake-up is 1h20 before pickup, leave room 20 min before. If the pickup moves, tap Change pickup, then re-add the alarms.</p>
   <p>Widget: install the free Scriptable app, create a script named WakeUp and paste in the widget script (copy it below). Add a Scriptable widget and choose WakeUp. Tap Update widget after each roster or change.</p>
@@ -123,7 +124,7 @@ html.emb #sc{padding:0}html.emb #sb{display:none}html.emb main{max-width:720px;p
   <p>Map: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">OpenStreetMap contributors</a>, © OpenMapTiles, OpenFreeMap. Routes and traffic: Google Maps or © TomTom, as named under the map.</p>
 </div></details>
 <div class="foot"><button class="ghost" id="wg">Update widget</button></div>
-<p class="hint">Data stays on this device.<br>v2.5</p>
+<p class="hint">Data stays on this device.<br>v2.6</p>
 </main></div><div id="sb"></div>
 <script>
 // Inside Contrail (shown in its Wake Up tab), Contrail draws the page around this one and keeps it offline.
@@ -377,17 +378,23 @@ const Drive={on:false,pos:null,r:null,at:0,busy:false,err:"",box:$("drive"),
  key(){try{return localStorage.getItem("contrail.ttkey")||""}catch(e){return""}},
  ok(v){try{if(v!==undefined)v?localStorage.setItem("wkloc","1"):localStorage.removeItem("wkloc");return localStorage.getItem("wkloc")==="1"}catch(e){return false}},
  // Before location was ever allowed, only offer it when the device is on Portuguese time, so nothing asks abroad.
- show(){this.on=true;if(this.ok())this.go(Date.now()-this.at>MIN);else if(Intl.DateTimeFormat().resolvedOptions().timeZone==="Europe/Lisbon")this.ask()},
+ // iOS asks for location again each time a Home Screen app is opened, whatever was answered before. A saved start (this device
+ // only) needs no asking: the location is then only used after tapping "Use my location", until Contrail is closed.
+ gps:false,home(v){try{if(v!==undefined)v?localStorage.setItem("wkhome",JSON.stringify(v)):localStorage.removeItem("wkhome");const h=JSON.parse(localStorage.getItem("wkhome")||"null");return h&&h.lat&&h.lon?h:null}catch(e){return null}},
+ fromHome(){return!this.gps&&!!this.home()},ready(){return this.fromHome()||this.ok()},
+ show(){this.on=true;if(this.fromHome()&&Intl.DateTimeFormat().resolvedOptions().timeZone!=="Europe/Lisbon"){this.box.hidden=true;return}if(this.ready())this.go(Date.now()-this.at>MIN);else if(Intl.DateTimeFormat().resolvedOptions().timeZone==="Europe/Lisbon")this.ask()},
  hide(){this.on=false},
  ask(m){this.box.innerHTML=`<div class="dtxt" style="padding-bottom:16px"><b>Drive to the airport</b><span>${m||"Live traffic and taxi prices to Terminal 1 departures."}</span><button data-loc>${m?"Try again":"Use my location"}</button></div>`;this.box.hidden=false},
  // redraws when the box changes width (turning an iPad, or first shown inside Contrail)
  fit(){if(this.r&&!this.box.hidden)this.draw()},
  loc(){return new Promise((y,n)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>y(p.coords),n,{enableHighAccuracy:true,maximumAge:MIN,timeout:15000}):n({code:2}))},
  async go(force){if(this.busy||!force)return;this.busy=true;
-  try{let c;try{c=await this.loc()}catch(e){
+  const home=this.fromHome()&&this.home();
+  try{let c;if(home)c={latitude:home.lat,longitude:home.lon};else try{c=await this.loc()}catch(e){
+     if(this.gps&&this.home()){this.gps=false;this.locErr=true;this.at=0;setTimeout(()=>this.go(true));return}
      if(e.code===1){this.ok(false);this.r=null;this.ask("Location is off for Contrail. Allow it when asked, or in the iPhone's Settings under Privacy, Location Services.")}
      else if(!this.r){this.ask("Couldn't find your location.")}return}
-   this.ok(true);
+   if(!home)this.ok(true);
    if(!inPT(c.longitude,c.latitude)){this.box.hidden=true;this.pos=this.r=null;this.at=Date.now();return}
    this.pos={lat:c.latitude,lon:c.longitude};this.err="";
    if(this.key()||this.gkey())try{this.r=await this.best()}catch(e){this.r=null;this.err=e.message}else this.r=null;
@@ -432,7 +439,7 @@ const Drive={on:false,pos:null,r:null,at:0,busy:false,err:"",box:$("drive"),
   this.box.innerHTML=(r?`<div class="dmap" role="button" tabindex="0" aria-label="${m} minutes to Lisbon Airport Terminal 1. Update"><div id="dtl"></div>
     <div class="dov"><div><b>${h?h+"<small>h</small> "+pad(m%60):m}<small>min</small></b><span>to Terminal 1 departures</span></div><div class="r"><span>arrive ${hm(Date.now()+r.sec*1000)}</span><span>${dm>0?"+"+dm+" min traffic":"no traffic reported"}</span></div></div></div>`
    :`<div class="dtxt"><b>Terminal 1 departures</b><span>${this.err?esc(this.err):k?"":"Add a Google Maps or TomTom key for the map and live traffic."}</span>${k?this.err?"<button data-re>Try again</button>":"":"<button data-key>Add key in Settings</button>"}</div>`)
-   +`<div class="dgo">${go("bolt","Bolt",fare("bolt",fk,q.min))}${go("uber","Uber",fare("uber",fk,q.min))}${go("waze","Waze",r?(q.km<10?q.km.toFixed(1):Math.round(q.km))+" km":"Navigate")}</div><p class="dnote">${r?"Time and route: "+r.by+". ":""}${fareLong(fk)?"Estimated from real rides at this time of day":"Estimated prices at normal demand"}</p>`;
+   +`<div class="dgo">${go("bolt","Bolt",fare("bolt",fk,q.min))}${go("uber","Uber",fare("uber",fk,q.min))}${go("waze","Waze",r?(q.km<10?q.km.toFixed(1):Math.round(q.km))+" km":"Navigate")}</div><p class="dnote">${r?"Time and route: "+r.by+". ":""}${fareLong(fk)?"Prices estimated from real rides at this time of day":"Estimated prices at normal demand"}</p><p class="dfrom">${this.fromHome()?`<span>${this.locErr?"No location. ":""}From your saved start</span><button data-gps>Use my location</button>`:`<span>From where you are</span>${this.home()?"<button data-home>Use saved start</button>":""}<button data-save>${this.home()?"Save this instead":"Always start from here"}</button>`}</p>`;this.locErr=false;
   if(r)this.map(r)},
  map(r){const el=$("dtl"),w=el.parentElement.clientWidth,h=el.parentElement.clientHeight;if(!w)return;
   // Web Mercator, the route fitted between the top edge and the text at the bottom
@@ -442,7 +449,7 @@ const Drive={on:false,pos:null,r:null,at:0,busy:false,err:"",box:$("drive"),
   const xy=P.map(p=>[(p[0]-ox)*S,(p[1]-oy)*S]),ln=(a,b)=>"M"+xy.slice(a,b+1).map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L"),A=xy[0],B=xy[xy.length-1];
   el.innerHTML=`<canvas></canvas><svg fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ln(0,xy.length)}" stroke="var(--land)" stroke-width="8.5"/><path d="${ln(0,xy.length)}" stroke="var(--acc)" stroke-width="5"/>${r.jam.map(([a,b,m])=>`<path d="${ln(a,b)}" stroke="var(${m>=3?"--r":"--y"})" stroke-width="5"/>`).join("")}<circle cx="${A[0]}" cy="${A[1]}" r="7" fill="var(--acc)" stroke="#fff" stroke-width="3"/><circle cx="${B[0]}" cy="${B[1]}" r="7" fill="#fff" stroke="var(--acc)" stroke-width="3.5"/></svg>`;
   Base.draw(el.firstChild,w,h,ox,oy,S)},
- tick(){if(this.on&&!document.hidden&&this.ok()&&navigator.onLine&&Date.now()-this.at>EVERY)this.go(true)},
+ tick(){if(this.on&&!document.hidden&&!this.box.hidden&&this.ready()&&navigator.onLine&&Date.now()-this.at>EVERY)this.go(true)},
  // each app opens with the route from where you are. Bolt publishes no link format; this is the one its app is known to use.
  link(a){const n=encodeURIComponent("Lisbon Airport, Terminal 1 Departures"),{lat,lon}=T1;
   return a==="uber"?`uber://?action=setPickup&pickup=my_location&dropoff%5Blatitude%5D=${lat}&dropoff%5Blongitude%5D=${lon}&dropoff%5Bnickname%5D=${n}&dropoff%5Bformatted_address%5D=${n}`
@@ -451,9 +458,12 @@ const Drive={on:false,pos:null,r:null,at:0,busy:false,err:"",box:$("drive"),
 $("drive").onclick=e=>{const g=e.target.closest("[data-go]");
   if(g)openApp(Drive.link(g.dataset.go));
   else if(e.target.closest("[data-key]")){try{window.parent.WakeKey()}catch(x){location.href="../"}}
+  else if(e.target.closest("[data-gps]")){Drive.gps=true;Drive.go(true)}
+  else if(e.target.closest("[data-home]")){Drive.gps=false;Drive.go(true)}
+  else if(e.target.closest("[data-save]")){const p=Drive.pos;if(p){Drive.home({lat:+p.lat.toFixed(5),lon:+p.lon.toFixed(5)});Drive.gps=false;Drive.draw()}}
   else if(e.target.closest("[data-loc],[data-re],.dmap"))Drive.go(true)};
 $("drive").onkeydown=e=>{if(e.target.matches(".dmap")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();Drive.go(true)}};
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Drive.on&&Drive.ok())Drive.go(Date.now()-Drive.at>MIN)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Drive.on&&Drive.ready())Drive.show()});
 // new colours when the look changes
 new MutationObserver(()=>Drive.fit()).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>Drive.fit());
 {let w=innerWidth;addEventListener("resize",()=>{if(innerWidth!==w){w=innerWidth;Drive.fit()}})}
